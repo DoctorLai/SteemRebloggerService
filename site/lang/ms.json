@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — dokumentasi",
+  "meta.keywords": "Steem, Steemit, bot reblog, undian automatik, komen automatik, penapis tag, penjana konfigurasi, Docker",
   "meta.description": "Reblog, undi naik dan komen secara automatik pada hantaran Steem yang menggunakan tag anda. Tutorial, rujukan konfigurasi dan penjana konfigurasi.",
   "nav.label": "Navigasi utama",
   "nav.skip": "Langkau ke kandungan",

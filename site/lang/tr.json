@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — belgeler",
+  "meta.keywords": "Steem, Steemit, yeniden paylaşım botu, otomatik oylama, otomatik yorumlar, etiket filtreleri, yapılandırma oluşturucu, Docker",
   "meta.description": "Etiketlerinizi taşıyan Steem gönderilerini otomatik olarak yeniden paylaşın, oylayın ve yorumlayın. Öğretici, yapılandırma başvurusu ve yapılandırma oluşturucu.",
   "nav.label": "Ana gezinme",
   "nav.skip": "İçeriğe geç",

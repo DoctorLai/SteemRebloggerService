@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — ドキュメント",
+  "meta.keywords": "Steem, Steemit, リブログボット, 自動アップボート, 自動コメント, タグフィルター, 設定ジェネレーター, Docker",
   "meta.description": "指定したタグが付いた Steem の投稿を自動でリブログ、アップボート、コメントします。チュートリアル、設定リファレンス、設定ジェネレーター付き。",
   "nav.label": "メインナビゲーション",
   "nav.skip": "本文へスキップ",

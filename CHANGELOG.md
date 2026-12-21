@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Each documentation language now has a static URL with translated HTML, search metadata and
+  links to the other languages. Existing `?lang=` links still work in the browser.
+- Replaced the broken DeepWiki badge in the README with a text link.
+
 ### Fixed
 
 - The block stream now switches RPC nodes after 60 seconds without a new block.

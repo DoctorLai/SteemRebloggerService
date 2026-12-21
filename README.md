@@ -30,7 +30,6 @@
 [![Forks](https://img.shields.io/github/forks/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/forks)
 [![Watchers](https://img.shields.io/github/watchers/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/watchers)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/DoctorLai/SteemRebloggerService)
 
 A bot for the [Steem](https://steem.com) blockchain that watches new posts and automatically
 **reblogs (resteems)**, **upvotes** and optionally **comments on** the ones that carry your tags.
@@ -41,6 +40,7 @@ It powers [@ilovecoding](https://steemit.com/@ilovecoding), which resteems progr
 
 **📖 Documentation website: <https://doctorlai.github.io/SteemRebloggerService/>**: a tutorial,
 the configuration reference and an interactive configuration generator, in 25 languages.
+[Ask DeepWiki](https://deepwiki.com/DoctorLai/SteemRebloggerService) about the code.
 
 ## Contents
 
@@ -240,9 +240,11 @@ seconds for posts that are being processed. A second signal exits immediately.
 
 ## Documentation website
 
-The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is a static page
-in [`site/`](site), translated into 25 languages (including Simplified and Traditional Chinese),
-with a light and a dark theme and a client-side configuration generator. The page keeps your
+The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) has a static HTML
+page for each of its 25 languages, including [Simplified Chinese](https://doctorlai.github.io/SteemRebloggerService/zh-CN/)
+and [Traditional Chinese](https://doctorlai.github.io/SteemRebloggerService/zh-TW/). Each page
+includes the translated tutorial, title, description and keywords before JavaScript runs.
+The site has light and dark themes and a client-side configuration generator. It keeps your
 language and theme in `localStorage`, under keys prefixed with `steem-reblogger-service.`, loads
 Google Analytics and Google AdSense as configured in [`site/site.config.json`](site/site.config.json)
 (see [PRIVACY.md](PRIVACY.md)), and shows the version it was built from (for example

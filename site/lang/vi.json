@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — tài liệu",
+  "meta.keywords": "Steem, Steemit, bot reblog, tự động upvote, bình luận tự động, lọc theo thẻ, trình tạo cấu hình, Docker",
   "meta.description": "Tự động reblog, upvote và bình luận các bài viết Steem có gắn thẻ của bạn. Hướng dẫn, tài liệu tham khảo cấu hình và trình tạo cấu hình.",
   "nav.label": "Điều hướng chính",
   "nav.skip": "Chuyển đến nội dung",

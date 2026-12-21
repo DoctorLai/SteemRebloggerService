@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — 說明文件",
+  "meta.keywords": "Steem 轉發機器人, Steemit, 自動轉發, 自動按讚, 自動留言, 標籤篩選, 設定產生器, Docker",
   "meta.description": "自動轉發、按讚並留言帶有你所關注標籤的 Steem 文章。包含入門教學、設定參考與設定產生器。",
   "nav.label": "主要導覽",
   "nav.skip": "跳至主要內容",

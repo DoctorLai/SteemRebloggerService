@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — 문서",
+  "meta.keywords": "Steem, Steemit, 리블로그 봇, 자동 업보트, 자동 댓글, 태그 필터, 설정 생성기, Docker",
   "meta.description": "지정한 태그가 달린 Steem 게시물을 자동으로 리블로그하고, 업보트하고, 댓글을 남깁니다. 튜토리얼, 설정 레퍼런스, 설정 생성기를 제공합니다.",
   "nav.label": "주 메뉴",
   "nav.skip": "본문으로 건너뛰기",

@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — documentación",
+  "meta.keywords": "Steem, Steemit, bot de reblogueo, votos automáticos, comentarios automáticos, filtros de etiquetas, generador de configuración, Docker",
   "meta.description": "Rebloguea, vota y comenta automáticamente las publicaciones de Steem que llevan tus etiquetas. Tutorial, referencia de configuración y generador de configuración.",
   "nav.label": "Navegación principal",
   "nav.skip": "Saltar al contenido",

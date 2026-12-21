@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — documentatie",
+  "meta.keywords": "Steem, Steemit, reblogbot, automatische upvotes, automatische reacties, tagfilters, configuratiegenerator, Docker",
   "meta.description": "Reblog, upvote en becommentarieer automatisch Steem-berichten met jouw tags. Handleiding, configuratiereferentie en configuratiegenerator.",
   "nav.label": "Hoofdnavigatie",
   "nav.skip": "Naar de inhoud",
