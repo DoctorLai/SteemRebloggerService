@@ -134,8 +134,8 @@ transactions are sent one at a time, which avoids errors such as "You may only c
 
 ### `rpc_nodes`
 
-The HTTP(S) RPC endpoints to use. The first node is used until a request fails, then the service
-moves on to the next one (round robin). For example:
+The HTTP(S) RPC endpoints to use. If a block-stream request fails or the stream makes no progress
+for 60 seconds, the service moves to the next node (round robin). For example:
 
 ```json
 "rpc_nodes": [
@@ -226,7 +226,7 @@ authors and reblogs at most 20 posts a day:
 The [configuration generator](https://doctorlai.github.io/SteemRebloggerService/#generator) on the
 documentation website creates such a file interactively.
 
-The same service configured through environment variables only:
+A simpler configuration using only environment variables:
 
 ```bash
 export REBLOGGER_ACCOUNT=ilovecoding

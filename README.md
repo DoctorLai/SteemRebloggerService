@@ -68,8 +68,9 @@ the configuration reference and an interactive configuration generator, in 25 la
 - **Anti-spam controls**: a minimum author reputation and a daily reblog limit, so your
   followers' feeds stay clean.
 - **Dry-run mode**: shows exactly what the bot would do without broadcasting anything.
-- **Resilient streaming**: automatic RPC node failover with exponential backoff. After an outage,
-  streaming resumes from the last processed block, so no posts are missed.
+- **Resilient streaming**: if polling fails or no new block arrives for 60 seconds, the bot
+  switches RPC nodes and retries the first unprocessed block. After a restart it begins at the
+  current head.
 - **Rate-limited broadcasts**: transactions are spaced out to respect Steem's per-account limits.
 - **12-factor configuration**: a JSON file, `REBLOGGER_*` environment variables, or both. The
   posting key can come from a Docker secret file.
@@ -135,11 +136,14 @@ Requires [Node.js](https://nodejs.org/) 22.13 or later (24 LTS recommended).
 git clone https://github.com/DoctorLai/SteemRebloggerService.git
 cd SteemRebloggerService
 npm ci --omit=dev
-cp config.example.json config.json   # edit it; config.json is git-ignored
-npm run check-config                 # validate the configuration
-npm run start:dry-run                # watch what the bot would do, without broadcasting
-npm start                            # run it for real
+cp config.example.json config.json   # edit the account and tags
+npm run check-config -- --dry-run    # validate without a posting key
+npm run start:dry-run                # watch without broadcasting; stop with Ctrl+C
 ```
+
+For a live run, set `REBLOGGER_POSTING_KEY` or `REBLOGGER_POSTING_KEY_FILE` in your shell, then
+run `npm run check-config` and `npm start`. Unlike Docker Compose, `npm start` does not load
+`.env` automatically.
 
 To keep the bot running in the background, use [pm2](https://pm2.keymetrics.io/), as the
 @ilovecoding production deployment does:
@@ -256,24 +260,24 @@ The [Deploy documentation](.github/workflows/deploy.yaml) workflow publishes it 
 
 ```bash
 npm ci          # install all dependencies
-npm run check   # everything CI checks: lint, format, tests with coverage thresholds, site build
+npm run check   # lint, format check, tests with coverage thresholds, site build
 ```
 
 | Command                 | Description                                                                 |
 | ----------------------- | --------------------------------------------------------------------------- |
 | `npm test`              | Run the test suite ([Vitest](https://vitest.dev/)).                         |
 | `npm run test:watch`    | Re-run the tests on every change.                                           |
-| `npm run coverage`      | Run the tests and enforce the coverage thresholds (90% of lines).           |
+| `npm run coverage`      | Enforce 90% coverage for lines, statements and functions, 85% for branches. |
 | `npm run lint`          | Lint with ESLint (`npm run lint:fix` fixes what it can).                    |
 | `npm run format`        | Format every file with Prettier (`npm run format:check` only checks).       |
 | `npm run build`         | Build the documentation website into `dist/`.                               |
 | `npm run preview`       | Serve the built website locally.                                            |
-| `npm run check`         | Lint, format check, coverage and build: what CI runs (alias: `npm run ci`). |
+| `npm run check`         | Run lint, format check, coverage, and the site build (alias: `npm run ci`). |
 | `npm run docker:build`  | Build the Docker image.                                                     |
 | `npm run check-config`  | Validate `config.json` and print the effective settings.                    |
 | `npm run start:dry-run` | Run the bot without broadcasting anything.                                  |
 
-Tests never touch the network. Every push and pull request runs [CI](.github/workflows/ci.yml):
+Tests run offline. Pull requests and pushes to `main` run [CI](.github/workflows/ci.yml):
 linting, the site build, tests on Node.js 22, 24 and 26, a dependency audit, and a Docker build
 with smoke tests. Pull requests also get a coverage report, as a comment (or, for pull requests
 from forks, in the job summary). See [CONTRIBUTING.md](CONTRIBUTING.md).

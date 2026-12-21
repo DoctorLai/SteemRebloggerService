@@ -190,7 +190,7 @@
   function updateGenerator() {
     const { config, errors } = builder.buildConfig(readForm());
     generatorErrors = errors;
-    output.textContent = builder.formatConfig(config);
+    output.textContent = errors.length ? '' : builder.formatConfig(config);
     for (const element of form.elements) {
       if (element.name) {
         element.setAttribute('aria-invalid', String(errors.includes(element.name)));
