@@ -86,6 +86,12 @@
     return findLanguage(code)?.dir ?? 'ltr';
   }
 
+  /** Relative path between language pages, including on a GitHub Pages project site. */
+  function languagePath(code, from = DEFAULT_LANGUAGE) {
+    const root = from === DEFAULT_LANGUAGE ? './' : '../';
+    return code === DEFAULT_LANGUAGE ? root : `${root}${code}/`;
+  }
+
   /** @returns {string} the localStorage key for a site preference. */
   function storageKey(name) {
     return `${APP_NAME}.${name}`;
@@ -156,7 +162,7 @@
 
   /**
    * @param {Record<string, string>} messages the selected language.
-   * @param {Record<string, string>} [fallback] English, used for missing keys.
+   * @param {Record<string, string>} [fallback] messages used for missing keys.
    * @returns {(key: string) => string}
    */
   function createTranslator(messages, fallback = {}) {
@@ -171,6 +177,7 @@
     createTranslator,
     escapeHtml,
     languageDirection,
+    languagePath,
     renderInlineHtml,
     resolveLanguage,
     storageKey,

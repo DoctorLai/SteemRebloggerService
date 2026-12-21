@@ -1,5 +1,6 @@
 {
   "meta.title": "Steem Reblogger Service — 文档",
+  "meta.keywords": "Steem 转发机器人, Steemit, 自动转发, 自动点赞, 自动评论, 标签筛选, 配置生成器, Docker",
   "meta.description": "自动转发、点赞和评论带有你所关注标签的 Steem 帖子。包含入门教程、配置参考和配置生成器。",
   "nav.label": "主导航",
   "nav.skip": "跳到正文",

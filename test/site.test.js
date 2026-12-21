@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { homepage } = require('../package.json');
 const builder = require('../site/assets/config-builder');
 const i18n = require('../site/assets/i18n');
 const {
@@ -350,6 +351,55 @@ describe('buildSite', () => {
     assert.ok(fs.existsSync(path.join(outDir, 'lang', 'zh-TW.json')));
     assert.ok(fs.existsSync(path.join(outDir, 'assets', 'app.js')));
     assert.ok(!fs.existsSync(path.join(outDir, 'site.config.json')));
+  });
+
+  it('serves translated HTML and reciprocal search metadata without running JavaScript', () => {
+    buildSite({ outDir, version: VERSION });
+    const catalogs = loadLocales(path.join(SITE, 'lang'));
+    const urls = {};
+    for (const { code } of i18n.LANGUAGES) {
+      urls[code] = code === 'en' ? homepage : `${homepage}${code}/`;
+    }
+
+    for (const { code, dir } of i18n.LANGUAGES) {
+      const file = path.join(outDir, code === 'en' ? '' : code, 'index.html');
+      const [head, body] = fs.readFileSync(file, 'utf8').split('</head>');
+      const messages = catalogs[code];
+      assert.ok(head.includes(`<html lang="${code}" dir="${dir}"`), code);
+      assert.ok(head.includes(`>${i18n.escapeHtml(messages['meta.title'])}</title>`), code);
+      for (const name of ['description', 'keywords']) {
+        const text = i18n.escapeHtml(messages[`meta.${name}`]);
+        assert.ok(head.includes(`<meta name="${name}" content="${text}"`), `${code}: ${name}`);
+      }
+      assert.ok(
+        body.includes(`>${i18n.renderInlineHtml(messages['quickStart.title'])}</h2>`),
+        code,
+      );
+      assert.ok(body.includes(`>${i18n.renderInlineHtml(messages['hero.tagline'])}</p>`), code);
+      const canonicals = head.matchAll(/<link rel="canonical" href="([^"]+)"/g);
+      assert.deepEqual(
+        Array.from(canonicals, ([, url]) => url),
+        [urls[code]],
+        code,
+      );
+      const alternates = head.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g);
+      assert.deepEqual(Object.fromEntries(Array.from(alternates, ([, lang, url]) => [lang, url])), {
+        ...urls,
+        'x-default': homepage,
+      });
+      const links = body.matchAll(/<a href="([^"]+)" lang="([^"]+)"/g);
+      assert.deepEqual(
+        Object.fromEntries(
+          Array.from(links, ([, href, lang]) => [lang, new URL(href, urls[code]).href]),
+        ),
+        urls,
+      );
+
+      const css = head.match(/<link rel="stylesheet" href="([^"]+)"/)[1];
+      const script = head.match(/<script src="([^"]+app\.js)"/)[1];
+      assert.equal(new URL(css, urls[code]).href, `${homepage}assets/styles.css`);
+      assert.equal(new URL(script, urls[code]).href, `${homepage}assets/app.js`);
+    }
   });
 
   it('adds the enabled Google tags and the matching privacy answers', () => {

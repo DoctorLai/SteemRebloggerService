@@ -1,19 +1,22 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="%%LANG%%" dir="%%DIR%%" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="meta.title"></title>
-    <meta name="description" data-i18n-content="meta.description" content="" />
+    <meta name="description" content="" data-i18n-content="meta.description" />
+    <meta name="keywords" content="" data-i18n-content="meta.keywords" />
+    <link rel="canonical" href="%%CANONICAL%%" />
+    <!-- %%ALTERNATES%% -->
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#1a5099" />
     <meta name="version" content="%%VERSION%%" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css" />
+    <link rel="icon" href="%%ROOT%%favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="%%ROOT%%assets/styles.css" />
     <!-- %%ANALYTICS%% -->
     <!-- %%ADSENSE%% -->
     <script id="i18n-fallback" type="application/json">
-      %%DEFAULT_MESSAGES%%
+      %%MESSAGES%%
     </script>
     <script>
       // Applies the saved (or system) theme before the first paint.
@@ -29,9 +32,9 @@
         }
       })();
     </script>
-    <script src="assets/i18n.js" defer></script>
-    <script src="assets/config-builder.js" defer></script>
-    <script src="assets/app.js" defer></script>
+    <script src="%%ROOT%%assets/i18n.js" defer></script>
+    <script src="%%ROOT%%assets/config-builder.js" defer></script>
+    <script src="%%ROOT%%assets/app.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
@@ -39,7 +42,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="#top">
-          <img src="favicon.svg" alt="" width="28" height="28" />
+          <img src="%%ROOT%%favicon.svg" alt="" width="28" height="28" />
           <span>Steem Reblogger</span>
         </a>
         <nav class="site-nav" data-i18n-aria-label="nav.label" aria-label="">
@@ -51,7 +54,7 @@
         </nav>
         <div class="header-actions">
           <label class="visually-hidden" for="language-select" data-i18n="language.label"></label>
-          <select id="language-select" class="language-select"></select>
+          <select id="language-select" class="language-select" hidden></select>
           <button
             id="theme-toggle"
             class="icon-button"
@@ -85,6 +88,12 @@
         </div>
       </div>
     </header>
+
+    <noscript>
+      <nav class="container" data-i18n-aria-label="language.label">
+        <!-- %%LANGUAGE_LINKS%% -->
+      </nav>
+    </noscript>
 
     <main id="main">
       <section class="hero" id="top">

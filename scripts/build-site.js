@@ -2,7 +2,7 @@
 'use strict';
 
 // Builds the documentation site from site/ into dist/: validates every
-// translation, pre-renders the English texts into index.html, adds the Google
+// translation, pre-renders an HTML page per language, adds the Google
 // Analytics and AdSense tags enabled in site/site.config.json, and stamps the
 // version ("2026-12-21 (abc1234)": date and hash of the last commit).
 
@@ -14,6 +14,7 @@ const {
   DEFAULT_LANGUAGE,
   LANGUAGES,
   escapeHtml,
+  languagePath,
   renderInlineHtml,
 } = require('../site/assets/i18n');
 
@@ -306,8 +307,6 @@ function buildSite({
   if (problems.length > 0) {
     throw new Error(`Invalid translations:\n  - ${problems.join('\n  - ')}`);
   }
-  const english = locales[DEFAULT_LANGUAGE];
-
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.cpSync(sourceDir, outDir, {
     recursive: true,
@@ -320,14 +319,38 @@ function buildSite({
     adsense: adsense.enabled,
     'no-tracking': !analytics.enabled && !adsense.enabled,
   });
-  const html = insertTags(localizeHtml(template, english), siteConfig)
+  const pageUrl = (code) => escapeHtml(new URL(languagePath(code), pkg.homepage).href);
+  const alternates = LANGUAGES.map(
+    ({ code }) => `<link rel="alternate" hreflang="${code}" href="${pageUrl(code)}" />`,
+  );
+  alternates.push(
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl(DEFAULT_LANGUAGE)}" />`,
+  );
+  const shared = insertTags(template, siteConfig)
+    .replace('<!-- %%ALTERNATES%% -->', () => alternates.join('\n    '))
     .replaceAll('%%VERSION%%', () => escapeHtml(version.label))
-    .replaceAll('%%RELEASE%%', () => escapeHtml(release))
-    .replace('%%DEFAULT_MESSAGES%%', () => JSON.stringify(english).replace(/</g, '\\u003c'));
-  if (html.includes('%%')) {
-    throw new Error('index.html contains an unknown %%PLACEHOLDER%%');
+    .replaceAll('%%RELEASE%%', () => escapeHtml(release));
+
+  for (const { code, dir } of LANGUAGES) {
+    const messages = locales[code];
+    const links = LANGUAGES.map(
+      (language) =>
+        `<a href="${languagePath(language.code, code)}" lang="${language.code}" dir="${language.dir}">${escapeHtml(language.name)}</a>`,
+    );
+    const html = localizeHtml(shared, messages)
+      .replace('%%LANG%%', code)
+      .replace('%%DIR%%', dir)
+      .replaceAll('%%ROOT%%', languagePath(DEFAULT_LANGUAGE, code))
+      .replace('%%CANONICAL%%', () => pageUrl(code))
+      .replace('<!-- %%LANGUAGE_LINKS%% -->', () => links.join(' &middot; '))
+      .replace('%%MESSAGES%%', () => JSON.stringify(messages).replace(/</g, '\\u003c'));
+    if (html.includes('%%')) {
+      throw new Error(`index.html (${code}) contains an unknown %%PLACEHOLDER%%`);
+    }
+    const directory = path.join(outDir, languagePath(code));
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, 'index.html'), html);
   }
-  fs.writeFileSync(path.join(outDir, 'index.html'), html);
   fs.writeFileSync(
     path.join(outDir, 'version.json'),
     `${JSON.stringify({ version: version.label, date: version.date, commit: version.commit, release }, null, 2)}\n`,

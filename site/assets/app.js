@@ -1,12 +1,10 @@
 'use strict';
 
-// Wires up the documentation page: translations, language and theme
-// preferences, copy buttons and the configuration generator. The page is
-// pre-rendered in English, so it stays readable if this script fails.
+// The build renders the page in its own language. Only interactive controls
+// need messages at runtime.
 (function main() {
   const i18n = window.SteemRebloggerI18n;
   const builder = window.SteemRebloggerConfigBuilder;
-  const LOCALIZED_ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'content'];
   const COPY_FEEDBACK_MS = 2000;
 
   const root = document.documentElement;
@@ -19,15 +17,20 @@
   const downloadButton = document.getElementById('generator-download');
 
   const preferences = i18n.createPreferences(localStorageOrNull());
-  const catalogs = new Map();
-  // The build embeds the English catalog, so English works offline and the
-  // texts created by this script are right before any file is fetched.
-  const fallbackCatalog = readEmbeddedCatalog();
-  if (Object.keys(fallbackCatalog).length > 0) {
-    catalogs.set(i18n.DEFAULT_LANGUAGE, Promise.resolve(fallbackCatalog));
+  const requested = i18n.resolveLanguage([
+    new URL(window.location.href).searchParams.get('lang'),
+    root.lang === i18n.DEFAULT_LANGUAGE ? null : root.lang,
+    preferences.get('language'),
+    ...(navigator.languages ?? [navigator.language]),
+  ]);
+  if (requested !== root.lang) {
+    openLanguage(requested);
+    return;
   }
-  let translate = i18n.createTranslator(fallbackCatalog);
-  let generatorErrors = [];
+  const translate = i18n.createTranslator(
+    JSON.parse(document.getElementById('i18n-fallback').textContent),
+  );
+  const draftKey = i18n.storageKey('generator');
 
   function localStorageOrNull() {
     try {
@@ -37,85 +40,16 @@
     }
   }
 
-  function readEmbeddedCatalog() {
-    try {
-      return JSON.parse(document.getElementById('i18n-fallback').textContent);
-    } catch {
-      return {};
-    }
-  }
-
-  function loadCatalog(code) {
-    if (!catalogs.has(code)) {
-      const request = fetch(`lang/${code}.json`).then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        return response.json();
-      });
-      request.catch(() => catalogs.delete(code));
-      catalogs.set(code, request);
-    }
-    return catalogs.get(code);
-  }
-
-  function renderInline(element, text) {
-    element.replaceChildren(
-      ...i18n.tokenizeInline(text).map((token) => {
-        if (!token.code) {
-          return document.createTextNode(token.text);
-        }
-        const code = document.createElement('code');
-        code.textContent = token.text;
-        return code;
-      }),
-    );
-  }
-
-  function applyTranslations() {
-    for (const element of document.querySelectorAll('[data-i18n]')) {
-      renderInline(element, translate(element.dataset.i18n));
-    }
-    for (const attribute of LOCALIZED_ATTRIBUTES) {
-      for (const element of document.querySelectorAll(`[data-i18n-${attribute}]`)) {
-        element.setAttribute(attribute, translate(element.getAttribute(`data-i18n-${attribute}`)));
-      }
-    }
-    renderGeneratorErrors();
-  }
-
-  let languageRequest = 0;
-
-  async function setLanguage(code, { remember }) {
-    const request = ++languageRequest;
-    let catalog;
-    let fallback;
-    try {
-      [catalog, fallback] = await Promise.all([
-        loadCatalog(code),
-        loadCatalog(i18n.DEFAULT_LANGUAGE),
-      ]);
-    } catch {
-      // Offline or missing file: keep the current (pre-rendered) texts.
-      if (request === languageRequest) {
-        languageSelect.value = root.lang;
-      }
-      return;
-    }
-    if (request !== languageRequest) {
-      return; // Another language was chosen while this one was loading.
-    }
-    translate = i18n.createTranslator(catalog, fallback);
-    root.lang = code;
-    root.dir = i18n.languageDirection(code);
-    languageSelect.value = code;
-    applyTranslations();
-    if (remember) {
-      preferences.set('language', code);
-      const url = new URL(window.location.href);
+  function openLanguage(code) {
+    const url = new URL(i18n.languagePath(code, root.lang), window.location.href);
+    url.search = window.location.search;
+    url.hash = window.location.hash;
+    url.searchParams.delete('lang');
+    // At the root, keep an explicit English choice even if storage is blocked.
+    if (code === i18n.DEFAULT_LANGUAGE && preferences.get('language') !== code) {
       url.searchParams.set('lang', code);
-      window.history.replaceState(null, '', url);
     }
+    window.location.replace(url);
   }
 
   function setTheme(theme, { remember }) {
@@ -159,7 +93,10 @@
     const data = new FormData(form);
     const text = (name) => String(data.get(name) ?? '');
     // Browsers report unparsable input in a number field as '', which would mean 0.
-    const number = (name) => (form.elements[name].validity.badInput ? 'NaN' : text(name));
+    const number = (name) => {
+      const { badInput, customError } = form.elements[name].validity;
+      return badInput || customError ? 'NaN' : text(name);
+    };
     return {
       account: text('account'),
       tags: text('tags'),
@@ -174,29 +111,59 @@
     };
   }
 
-  function renderGeneratorErrors() {
+  function renderGeneratorErrors(errors) {
     errorList.replaceChildren(
-      ...generatorErrors.map((field) => {
+      ...errors.map((field) => {
         const item = document.createElement('li');
         item.textContent = translate(`generator.errors.${field}`);
         return item;
       }),
     );
-    const invalid = generatorErrors.length > 0;
+    const invalid = errors.length > 0;
     copyButton.disabled = invalid;
     downloadButton.disabled = invalid;
   }
 
   function updateGenerator() {
     const { config, errors } = builder.buildConfig(readForm());
-    generatorErrors = errors;
     output.textContent = errors.length ? '' : builder.formatConfig(config);
     for (const element of form.elements) {
       if (element.name) {
         element.setAttribute('aria-invalid', String(errors.includes(element.name)));
       }
     }
-    renderGeneratorErrors();
+    renderGeneratorErrors(errors);
+  }
+
+  // Carry edits across a language change without putting form values in the URL.
+  function restoreGenerator() {
+    let draft;
+    try {
+      draft = sessionStorage.getItem(draftKey);
+      if (!draft) {
+        return;
+      }
+      sessionStorage.removeItem(draftKey);
+    } catch {
+      return; // Storage is optional.
+    }
+    const values = new URLSearchParams(draft);
+    for (const field of form.elements) {
+      const value = values.get(field.name);
+      if (value === null) {
+        continue;
+      }
+      if (field.type === 'checkbox') {
+        field.checked = value === 'true';
+      } else if (field.type === 'number' && value === 'NaN') {
+        // Browsers cannot restore a partial number such as "20e". Require a correction.
+        field.value = '';
+        field.setCustomValidity(translate(`generator.errors.${field.name}`));
+        field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
+      } else {
+        field.value = value;
+      }
+    }
   }
 
   function downloadConfig() {
@@ -215,9 +182,19 @@
     option.lang = language.code;
     languageSelect.append(option);
   }
-  languageSelect.addEventListener('change', () =>
-    setLanguage(languageSelect.value, { remember: true }),
-  );
+  languageSelect.value = root.lang;
+  languageSelect.hidden = false;
+  languageSelect.addEventListener('change', () => {
+    const code = languageSelect.value;
+    preferences.set('language', code);
+    const draft = new URLSearchParams(readForm());
+    try {
+      sessionStorage.setItem(draftKey, draft.toString());
+    } catch {
+      // A storage restriction should not prevent navigation.
+    }
+    openLanguage(code);
+  });
 
   setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', { remember: false });
   themeToggle.addEventListener('click', () =>
@@ -235,13 +212,6 @@
   downloadButton.addEventListener('click', downloadConfig);
 
   addCopyButtons();
+  restoreGenerator();
   updateGenerator();
-  setLanguage(
-    i18n.resolveLanguage([
-      new URL(window.location.href).searchParams.get('lang'),
-      preferences.get('language'),
-      ...(navigator.languages ?? [navigator.language]),
-    ]),
-    { remember: false },
-  );
 })();

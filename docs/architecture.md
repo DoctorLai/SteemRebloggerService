@@ -166,17 +166,19 @@ The website in [`site/`](../site) is plain HTML, CSS and JavaScript, without a f
 external resources are the Google Analytics and Google AdSense tags:
 
 - `index.html` is a template. Translated elements carry `data-i18n="key"` attributes.
-- `scripts/build-site.js` validates every `lang/<code>.json` file against `en.json` (same keys,
-  same code spans and placeholders), pre-renders the English texts, embeds the English catalog
-  for offline use and stamps the version: the date and hash of the last commit.
+- `scripts/build-site.js` validates each `lang/<code>.json` file against `en.json` (same keys,
+  code spans and placeholders). It renders `dist/index.html` in English and a separate
+  `dist/<code>/index.html` for each translation, with its own language, direction, title,
+  description, keywords and embedded messages for interactive controls. Each page links to its
+  canonical URL and all language alternatives, and shows the date and hash of the last commit.
 - `site.config.json` enables the Google tags, which the build inserts into the page head; the file
   itself is not published. Elements marked with `data-if="analytics"`, `"adsense"` or
   `"no-tracking"` are only kept when the condition holds, so the privacy answer of the FAQ always
   matches the configuration.
-- In the browser, `assets/i18n.js` picks the language (`?lang=`, the saved preference, then the
-  browser languages) and `assets/app.js` swaps the texts, switches the writing direction for
-  Arabic, Persian and Urdu, and stores preferences in `localStorage` under keys prefixed with
-  `steem-reblogger-service.`.
+- `assets/app.js` opens the requested language page. Legacy `?lang=` links take precedence,
+  then the language in the path. At the root the site checks the saved preference and browser
+  languages. Language changes preserve the current section and other query parameters.
+  Without JavaScript, visitors can follow the language links in the HTML.
 - `assets/config-builder.js` turns the generator form into a `config.json`. It is a pure module,
   and the tests check that its output passes the service's own validation.
 

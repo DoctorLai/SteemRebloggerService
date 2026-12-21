@@ -38,10 +38,11 @@ hosted on GitHub Pages.
   personalised ads in [My Ad Center](https://myadcenter.google.com/). See also
   [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
 - **Preferences.** The site saves your language and theme in `localStorage` under keys prefixed
-  with `steem-reblogger-service.`. You can clear them in your browser settings. The language
-  code also appears in translation requests and in the page URL when you choose a language.
+  with `steem-reblogger-service.`. You can clear them in your browser settings. Translated pages
+  include the language code in the URL.
 - **Configuration generator.** The generator creates `config.json` in your browser without
-  submitting the form. It never asks for your posting key.
+  submitting the form. When you change languages, the site uses `sessionStorage` to pass the
+  form values to the new page in the same tab, then removes them. It never asks for your posting key.
 - **Hosting.** GitHub serves the website and may log technical data such as IP addresses, as
   described in the
   [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).

@@ -211,7 +211,9 @@ The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) 
 [`site/`](../site) by `npm run build` and published by the
 [Deploy documentation](../.github/workflows/deploy.yaml) workflow on every push to `main`.
 To enable it once, set **Settings → Pages → Build and deployment → Source** to
-**GitHub Actions**. Forks can publish their own copy the same way.
+**GitHub Actions**. Forks can publish their own copy the same way. Set `homepage` in
+[`package.json`](../package.json) to the public site URL, including its trailing slash, so
+canonical and `hreflang` links point to the right deployment.
 
 The website loads Google Analytics, through the shared tag `https://doctorlai.github.io/ga.js`, and
 Google AdSense. Both are configured in [`site/site.config.json`](../site/site.config.json): set
