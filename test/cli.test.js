@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const pkg = require('../package.json');
-const { USAGE, main, parseCliArgs } = require('../src/cli');
+const { USAGE, main, parseCliArgs, start } = require('../src/cli');
 const {
   FakeSteemClient,
   TEST_WIF,
@@ -156,7 +156,6 @@ describe('main', () => {
     try {
       const { exit } = run([], {
         signals: new EventEmitter(),
-        createClient: () => new FakeSteemClient(),
         env: {
           REBLOGGER_ACCOUNT: 'bot',
           REBLOGGER_TAGS: 'coding',
@@ -168,6 +167,28 @@ describe('main', () => {
     } finally {
       await new Promise((resolve) => blocker.close(resolve));
     }
+  });
+});
+
+describe('start', () => {
+  it('exits with the code returned by main', async () => {
+    const exits = [];
+    await start({ run: async () => 3, exit: (code) => exits.push(code) });
+    assert.deepEqual(exits, [3]);
+  });
+
+  it('reports fatal errors and exits with 1', async () => {
+    const exits = [];
+    const stderr = createSink();
+    await start({
+      run: async () => {
+        throw new Error('boom');
+      },
+      exit: (code) => exits.push(code),
+      stderr,
+    });
+    assert.deepEqual(exits, [1]);
+    assert.match(stderr.text, /^Fatal error: Error: boom\n/);
   });
 });
 

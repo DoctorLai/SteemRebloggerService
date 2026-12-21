@@ -11,6 +11,8 @@ const POSTING_KEY_FILE_ENV = 'REBLOGGER_POSTING_KEY_FILE';
 const ENV_PREFIX = 'REBLOGGER_';
 const MAX_VOTE_WEIGHT = 10_000;
 const MAX_PORT = 65_535;
+const MAX_REPUTATION = 100;
+const MAX_DAILY_LIMIT = 10_000;
 const DEFAULT_RPC_NODES = Object.freeze(['https://api.steemit.com']);
 
 const WIF_PATTERN = /^5[HJK][1-9A-HJ-NP-Za-km-z]{49}$/;
@@ -139,6 +141,8 @@ function integerInRange(min, max, hint) {
 
 const parseWeight = integerInRange(0, MAX_VOTE_WEIGHT, ' (10000 = 100%)');
 const parsePort = integerInRange(0, MAX_PORT, ' (0 disables it)');
+const parseReputation = integerInRange(0, MAX_REPUTATION, ' (0 disables the check)');
+const parseDailyLimit = integerInRange(0, MAX_DAILY_LIMIT, ' (0 means unlimited)');
 
 function parseSeconds(value) {
   const number = toNumber(value);
@@ -201,6 +205,14 @@ const FIELDS = Object.freeze([
   { key: 'tags', property: 'tags', parse: parseTagList, required: true },
   { key: 'blacklist', property: 'blacklist', parse: parseAccountList, default: [] },
   { key: 'blacklist_tags', property: 'blacklistTags', parse: parseTagList, default: [] },
+  { key: 'whitelist', property: 'whitelist', parse: parseAccountList, default: [] },
+  { key: 'min_reputation', property: 'minReputation', parse: parseReputation, default: 0 },
+  {
+    key: 'max_reblogs_per_day',
+    property: 'maxReblogsPerDay',
+    parse: parseDailyLimit,
+    default: 0,
+  },
   { key: 'voting_percentage', property: 'voteWeight', parse: parseWeight, default: 0 },
   { key: 'comment', property: 'comment', parse: parseString, default: '' },
   {
@@ -240,6 +252,9 @@ function envName(key) {
  * @property {readonly string[]} tags
  * @property {readonly string[]} blacklist
  * @property {readonly string[]} blacklistTags
+ * @property {readonly string[]} whitelist when not empty, only these authors are reblogged.
+ * @property {number} minReputation minimum author reputation score; 0 disables the check.
+ * @property {number} maxReblogsPerDay maximum posts handled per rolling 24 hours; 0 means unlimited.
  * @property {number} voteWeight vote weight in basis points (10000 = 100%).
  * @property {string} comment
  * @property {readonly string[]} commentBlacklist

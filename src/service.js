@@ -1,7 +1,14 @@
 'use strict';
 
 const { BlockStream } = require('./block-stream');
-const { SkipReason, commentPermlink, evaluatePost, shouldComment } = require('./filters');
+const {
+  SkipReason,
+  commentPermlink,
+  evaluatePost,
+  renderComment,
+  reputationScore,
+  shouldComment,
+} = require('./filters');
 const { silentLogger } = require('./logger');
 const { Throttle } = require('./throttle');
 const { BoundedSet, settlesWithin } = require('./utils');
@@ -14,28 +21,34 @@ const MAX_PENDING_POSTS = 100;
 const DEFAULT_STALE_AFTER_MS = 120_000;
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 8_000;
 const DEFAULT_APP_NAME = 'steem-reblogger-service';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const LOGGED_SKIP_REASONS = new Set([SkipReason.BLACKLISTED_AUTHOR, SkipReason.BLACKLISTED_TAG]);
+// Replies and malformed operations are far too common to log, even at debug level.
+const UNLOGGED_SKIP_REASONS = new Set([SkipReason.INVALID, SkipReason.NOT_ROOT_POST]);
 
 /**
  * @typedef {object} Stats
  * @property {number} blocks blocks processed.
- * @property {number} matched posts that matched the rules.
+ * @property {number} matched posts that matched the rules, each counted once.
+ * @property {number} skipped matching posts skipped by the daily limit, the reputation check or
+ *   because too many posts were in progress.
  * @property {number} reblogs successful reblogs.
  * @property {number} votes successful votes (on posts and on the bot's own comments).
  * @property {number} comments successful comments.
- * @property {number} failures failed broadcasts.
+ * @property {number} failures failed broadcasts and reputation lookups.
  */
 
 /**
  * Watches the blockchain and reblogs, upvotes and comments on posts that
  * match the configured rules.
  *
- * For every matching post the service broadcasts, in order: a reblog, an
- * upvote (when `voteWeight` > 0) and a comment (when `comment` is set),
- * followed by an upvote of that comment (when `commentVoteWeight` > 0).
- * Nothing else happens for a post whose reblog fails. All broadcasts share
- * one throttle that keeps `intervalSeconds` between transactions.
+ * For every matching post the service checks the author's reputation (when
+ * `minReputation` > 0) and then broadcasts, in order: a reblog, an upvote
+ * (when `voteWeight` > 0) and a comment (when `comment` is set), followed by
+ * an upvote of that comment (when `commentVoteWeight` > 0). Nothing else
+ * happens for a post whose reblog fails. All broadcasts share one throttle
+ * that keeps `intervalSeconds` between transactions.
  */
 class RebloggerService {
   #config;
@@ -48,11 +61,23 @@ class RebloggerService {
   #stream;
   #seen = new BoundedSet(SEEN_POSTS_CAPACITY);
   #inFlight = new Set();
+  /** Times of the reblogs in the last 24 hours, oldest first (for the daily limit). */
+  #reblogTimes = [];
+  /** Accepted posts whose reblog has not been attempted yet; they count against the daily limit. */
+  #pendingReblogs = 0;
   #running = false;
   #startedAt = null;
   #lastBlock = null;
   /** @type {Stats} */
-  #stats = { blocks: 0, matched: 0, reblogs: 0, votes: 0, comments: 0, failures: 0 };
+  #stats = {
+    blocks: 0,
+    matched: 0,
+    skipped: 0,
+    reblogs: 0,
+    votes: 0,
+    comments: 0,
+    failures: 0,
+  };
 
   /**
    * @param {object} options
@@ -158,6 +183,8 @@ class RebloggerService {
           reason: decision.reason,
           tag: decision.tag,
         });
+      } else if (!UNLOGGED_SKIP_REASONS.has(decision.reason)) {
+        this.#logger.debug(`Ignoring ${postRef(post)}`, { reason: decision.reason });
       }
       return false;
     }
@@ -168,15 +195,24 @@ class RebloggerService {
       return false;
     }
     this.#seen.add(ref);
+    this.#stats.matched += 1;
+    if (this.#dailyLimitReached()) {
+      this.#stats.skipped += 1;
+      this.#logger.info(`Skipping ${ref}: the daily limit has been reached`, {
+        limit: this.#config.maxReblogsPerDay,
+      });
+      return false;
+    }
     if (this.#inFlight.size >= MAX_PENDING_POSTS) {
+      this.#stats.skipped += 1;
       this.#logger.warn(`Dropping ${ref}: too many posts in progress`, {
         pending: this.#inFlight.size,
       });
       return false;
     }
 
-    this.#stats.matched += 1;
     this.#logger.info(`Found matching post ${ref}`, { tags: decision.tags.join(',') });
+    this.#pendingReblogs += 1;
     const task = this.#processPost(post)
       .catch((err) => this.#logger.error(`Unexpected error while processing ${ref}`, { err }))
       .finally(() => this.#inFlight.delete(task));
@@ -197,6 +233,7 @@ class RebloggerService {
     return {
       status: healthy ? 'ok' : this.#running ? 'stalled' : 'stopped',
       healthy,
+      app: this.#appName,
       account: this.#config.account,
       dryRun: this.#config.dryRun,
       rpcNode: this.#client.currentNode,
@@ -208,22 +245,51 @@ class RebloggerService {
       },
       pendingPosts: this.#inFlight.size,
       pendingBroadcasts: this.#throttle.pending,
+      reblogsLast24h: this.#recentReblogs(),
       stats: { ...this.#stats },
     };
   }
 
-  async #processPost({ author, permlink }) {
+  async #processPost(post) {
+    if (await this.#reblog(post)) {
+      await this.#followUp(post);
+    }
+  }
+
+  /**
+   * Checks the author's reputation, then reblogs the post. Releases the post's
+   * reservation against the daily limit in the same synchronous step that
+   * records the reblog, so the post is never counted twice or not at all.
+   *
+   * @returns {Promise<boolean>} whether the post was reblogged.
+   */
+  async #reblog(post) {
+    const { author, permlink } = post;
+    const { account, postingKey: wif } = this.#config;
+    const ref = `@${author}/${permlink}`;
+    try {
+      if (!(await this.#meetsReputation(author, ref))) {
+        return false;
+      }
+      const reblogged = await this.#broadcast(
+        { intent: `reblog ${ref}`, done: `Reblogged ${ref}` },
+        () => this.#client.reblog({ wif, account, author, permlink }),
+      );
+      if (reblogged) {
+        this.#stats.reblogs += 1;
+        this.#reblogTimes.push(this.#now());
+      }
+      return reblogged;
+    } finally {
+      this.#pendingReblogs -= 1;
+    }
+  }
+
+  /** Upvotes a reblogged post and comments on it, as configured. */
+  async #followUp(post) {
+    const { author, permlink } = post;
     const { account, postingKey: wif, voteWeight, commentVoteWeight } = this.#config;
     const ref = `@${author}/${permlink}`;
-
-    const reblogged = await this.#broadcast(
-      { intent: `reblog ${ref}`, done: `Reblogged ${ref}` },
-      () => this.#client.reblog({ wif, account, author, permlink }),
-    );
-    if (!reblogged) {
-      return;
-    }
-    this.#stats.reblogs += 1;
 
     if (voteWeight > 0) {
       const voted = await this.#broadcast(
@@ -251,7 +317,7 @@ class RebloggerService {
           parentPermlink: permlink,
           author: account,
           permlink: replyPermlink,
-          body: this.#config.comment,
+          body: renderComment(this.#config.comment, post),
           jsonMetadata: { tags: [this.#config.tags[0]], app: this.#appName },
         }),
     );
@@ -308,6 +374,52 @@ class RebloggerService {
     this.#lastBlock = { number: blockNum, at: this.#now() };
     this.#stats.blocks += 1;
     this.#logger.debug(`Processed block ${blockNum}`);
+  }
+
+  /** Number of reblogs in the last 24 hours (forgets older ones). */
+  #recentReblogs() {
+    const cutoff = this.#now() - DAY_MS;
+    while (this.#reblogTimes.length > 0 && this.#reblogTimes[0] <= cutoff) {
+      this.#reblogTimes.shift();
+    }
+    return this.#reblogTimes.length;
+  }
+
+  // Posts waiting for their reblog count against the limit too, so it is never exceeded.
+  #dailyLimitReached() {
+    const limit = this.#config.maxReblogsPerDay;
+    return limit > 0 && this.#recentReblogs() + this.#pendingReblogs >= limit;
+  }
+
+  /**
+   * Checks the author's reputation when `minReputation` is set. Lookup
+   * failures skip the post: better to miss one post than to reblog spam.
+   *
+   * @returns {Promise<boolean>} whether the post may be reblogged.
+   */
+  async #meetsReputation(author, ref) {
+    const { minReputation } = this.#config;
+    if (!(minReputation > 0)) {
+      return true;
+    }
+    let accounts;
+    try {
+      accounts = await this.#client.getAccounts([author]);
+    } catch (err) {
+      this.#stats.failures += 1;
+      this.#stats.skipped += 1;
+      this.#logger.error(`Failed to look up the reputation of @${author}`, { err });
+      return false;
+    }
+    const reputation = reputationScore(accounts?.[0]?.reputation);
+    if (Number.isNaN(reputation) || reputation < minReputation) {
+      this.#stats.skipped += 1;
+      this.#logger.info(`Skipping ${ref}: author reputation is below ${minReputation}`, {
+        reputation: Number.isNaN(reputation) ? 'unknown' : reputation,
+      });
+      return false;
+    }
+    return true;
   }
 
   #handleStreamError(err, { attempt, retryInMs }) {

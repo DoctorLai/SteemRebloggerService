@@ -146,16 +146,23 @@ describe('SteemClient', () => {
         get_block: ([blockNum]) => ({
           result: { block_id: `block-${blockNum}`, transactions: [] },
         }),
+        get_accounts: ([names]) => ({
+          result: names.map((name) => ({ name, reputation: '40845997808' })),
+        }),
       });
       const client = new SteemClient({ nodes: ['https://rpc.example'], fetch });
 
       assert.equal((await client.getDynamicGlobalProperties()).head_block_number, 1_000);
       assert.deepEqual(await client.getBlock(123), { block_id: 'block-123', transactions: [] });
+      assert.deepEqual(await client.getAccounts(['alice']), [
+        { name: 'alice', reputation: '40845997808' },
+      ]);
       assert.deepEqual(
         requests.map(({ url, api, method, params }) => [url, api, method, params]),
         [
           ['https://rpc.example', 'database_api', 'get_dynamic_global_properties', []],
           ['https://rpc.example', 'database_api', 'get_block', [123]],
+          ['https://rpc.example', 'database_api', 'get_accounts', [['alice']]],
         ],
       );
     });

@@ -78,6 +78,7 @@ describe('RebloggerService', () => {
       assert.deepEqual(service.status().stats, {
         blocks: 0,
         matched: 1,
+        skipped: 0,
         reblogs: 1,
         votes: 2,
         comments: 1,
@@ -235,10 +236,152 @@ describe('RebloggerService', () => {
       }
       assert.equal(service.handleOperation(commentOp({ permlink: 'one-too-many' })), false);
       assert.equal(service.status().pendingPosts, MAX_PENDING_POSTS);
+      assert.equal(service.status().stats.matched, MAX_PENDING_POSTS + 1);
+      assert.equal(service.status().stats.skipped, 1);
       assert.ok(
         logger
           .messages('warn')
           .includes('Dropping @alice/one-too-many: too many posts in progress'),
+      );
+    });
+  });
+
+  describe('policies', () => {
+    it('fills in comment placeholders', async () => {
+      const { service, client } = createService({
+        config: makeConfig({ comment: 'Thanks @{author}! "{title}" is now on our blog.' }),
+      });
+      service.handleOperation(commentOp());
+      await service.idle();
+      const comment = client.broadcasts.find((broadcast) => broadcast.type === 'comment');
+      assert.equal(comment.body, 'Thanks @alice! "Hello world" is now on our blog.');
+    });
+
+    it('ignores authors missing from the whitelist, logging them at debug level only', async () => {
+      const { service, client, logger } = createService({
+        config: makeConfig({ whitelist: ['bob'] }),
+      });
+      assert.equal(service.handleOperation(commentOp()), false);
+      assert.equal(service.handleOperation(commentOp({ author: 'bob' })), true);
+      await service.idle();
+      assert.deepEqual(broadcastTypes(client), ['reblog:bob']);
+      assert.deepEqual(
+        logger.entries
+          .filter((entry) => entry.message.includes('@alice'))
+          .map(({ level, message, fields }) => [level, message, fields.reason]),
+        [['debug', 'Ignoring @alice/hello-world', 'not-whitelisted']],
+      );
+    });
+
+    it('stops at the daily limit and resumes after 24 hours', async () => {
+      let now = NOW;
+      const { service, client, logger } = createService({
+        now: () => now,
+        config: makeConfig({ max_reblogs_per_day: 2 }),
+      });
+
+      for (const permlink of ['post-1', 'post-2', 'post-3']) {
+        service.handleOperation(commentOp({ permlink }));
+        await service.idle();
+      }
+      assert.deepEqual(
+        client.broadcasts.map((broadcast) => broadcast.permlink),
+        ['post-1', 'post-2'],
+      );
+      assert.ok(
+        logger
+          .messages('info')
+          .includes('Skipping @alice/post-3: the daily limit has been reached'),
+      );
+      assert.equal(service.status().stats.matched, 3);
+      assert.equal(service.status().stats.skipped, 1);
+      assert.equal(service.status().reblogsLast24h, 2);
+
+      now += 24 * 60 * 60 * 1000;
+      assert.equal(service.status().reblogsLast24h, 0);
+      assert.equal(service.handleOperation(commentOp({ permlink: 'post-4' })), true);
+    });
+
+    it('counts posts in progress against the daily limit', () => {
+      const client = new FakeSteemClient();
+      client.reblog = () => new Promise(() => {});
+      const { service } = createService({ client, config: makeConfig({ max_reblogs_per_day: 1 }) });
+      assert.equal(service.handleOperation(commentOp({ permlink: 'first' })), true);
+      assert.equal(service.handleOperation(commentOp({ permlink: 'second' })), false);
+    });
+
+    it('does not count a reblogged post twice while its upvote is pending', async () => {
+      const client = new FakeSteemClient();
+      client.vote = () => new Promise(() => {});
+      const { service } = createService({
+        client,
+        config: makeConfig({ max_reblogs_per_day: 2, voting_percentage: 100 }),
+      });
+      assert.equal(service.handleOperation(commentOp({ permlink: 'post-1' })), true);
+      await waitFor(() => service.status().reblogsLast24h === 1);
+
+      assert.equal(service.handleOperation(commentOp({ permlink: 'post-2' })), true);
+      assert.equal(service.handleOperation(commentOp({ permlink: 'post-3' })), false);
+      const { matched, skipped, reblogs } = service.status().stats;
+      assert.deepEqual({ matched, skipped, reblogs }, { matched: 3, skipped: 1, reblogs: 1 });
+    });
+
+    it('only reblogs authors with the minimum reputation', async () => {
+      const client = new FakeSteemClient();
+      client.reputations.set('alice', '4930027121105782'); // 85
+      client.reputations.set('bob', '40845997808'); // 39
+      const { service, logger } = createService({
+        client,
+        config: makeConfig({ min_reputation: 40 }),
+      });
+
+      for (const author of ['alice', 'bob', 'carol']) {
+        service.handleOperation(commentOp({ author }));
+      }
+      await service.idle();
+
+      assert.deepEqual(broadcastTypes(client), ['reblog:alice']);
+      assert.deepEqual(
+        logger.entries
+          .filter((entry) => entry.message.startsWith('Skipping'))
+          .map(({ message, fields }) => [message, fields.reputation]),
+        [
+          ['Skipping @bob/hello-world: author reputation is below 40', 39],
+          ['Skipping @carol/hello-world: author reputation is below 40', 'unknown'],
+        ],
+      );
+      assert.equal(service.status().stats.skipped, 2);
+    });
+
+    it('skips the post when the reputation lookup fails', async () => {
+      const client = new FakeSteemClient();
+      client.accountsError = new Error('node unavailable');
+      const { service, logger } = createService({
+        client,
+        config: makeConfig({ min_reputation: 25 }),
+      });
+      service.handleOperation(commentOp());
+      await service.idle();
+
+      assert.deepEqual(client.broadcasts, []);
+      const { matched, skipped, failures } = service.status().stats;
+      assert.deepEqual({ matched, skipped, failures }, { matched: 1, skipped: 1, failures: 1 });
+      assert.deepEqual(logger.messages('error'), ['Failed to look up the reputation of @alice']);
+    });
+
+    it('checks the reputation in dry-run mode too', async () => {
+      const client = new FakeSteemClient();
+      client.reputations.set('alice', '40845997808'); // 39
+      const { service, logger } = createService({
+        client,
+        config: makeConfig({ posting_key: '', dry_run: true, min_reputation: 50 }),
+      });
+      service.handleOperation(commentOp());
+      await service.idle();
+      assert.ok(
+        logger
+          .messages('info')
+          .includes('Skipping @alice/hello-world: author reputation is below 50'),
       );
     });
   });
@@ -250,16 +393,6 @@ describe('RebloggerService', () => {
         assert.equal(service.handleOperation(operation), false);
       }
       assert.deepEqual(client.broadcasts, []);
-    });
-
-    it('silently ignores posts that do not match', () => {
-      const { service, logger } = createService();
-      assert.equal(service.handleOperation(commentOp({ parent_author: 'carol' })), false);
-      assert.equal(
-        service.handleOperation(commentOp({ parent_permlink: 'life', json_metadata: '{}' })),
-        false,
-      );
-      assert.deepEqual(logger.entries, []);
     });
 
     it('logs posts skipped because of a blacklist', () => {
@@ -274,6 +407,20 @@ describe('RebloggerService', () => {
           ['Skipping @alice/hello-world', 'blacklisted-author', undefined],
           ['Skipping @bob/hello-world', 'blacklisted-tag', 'javascript'],
         ],
+      );
+    });
+
+    it('logs why other root posts are ignored at debug level, but not replies', () => {
+      const { service, logger } = createService();
+      assert.equal(
+        service.handleOperation(commentOp({ parent_permlink: 'cooking', json_metadata: '{}' })),
+        false,
+      );
+      assert.equal(service.handleOperation(commentOp({ parent_author: 'bob' })), false);
+      assert.equal(service.handleOperation(['comment', {}]), false);
+      assert.deepEqual(
+        logger.entries.map(({ level, message, fields }) => [level, message, fields.reason]),
+        [['debug', 'Ignoring @alice/hello-world', 'no-matching-tag']],
       );
     });
   });
@@ -295,6 +442,8 @@ describe('RebloggerService', () => {
       assert.equal(status.rpcNode, 'https://node-a.example');
       assert.deepEqual(status.lastBlock, { number: 100, processedAt: new Date(NOW).toISOString() });
       assert.equal(status.startedAt, new Date(NOW).toISOString());
+      assert.equal(status.app, 'test-app/1.0.0');
+      assert.equal(status.reblogsLast24h, 1);
 
       await service.stop();
       assert.equal(service.running, false);

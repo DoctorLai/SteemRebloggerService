@@ -7,6 +7,8 @@ const {
   evaluatePost,
   extractTags,
   postTags,
+  renderComment,
+  reputationScore,
   shouldComment,
 } = require('../src/filters');
 const { commentOp } = require('./helpers');
@@ -140,6 +142,21 @@ describe('evaluatePost', () => {
     const decision = evaluatePost(post({ parent_permlink: 'life', json_metadata: '{oops' }), RULES);
     assert.equal(decision.reason, SkipReason.NO_MATCHING_TAG);
   });
+
+  it('only accepts whitelisted authors when a whitelist is set', () => {
+    const rules = { ...RULES, whitelist: ['alice', 'spammer'] };
+    assert.equal(evaluatePost(post(), rules).reblog, true);
+    assert.equal(evaluatePost(post({ author: 'bob' }), rules).reason, SkipReason.NOT_WHITELISTED);
+    assert.equal(
+      evaluatePost(post({ author: 'spammer' }), rules).reason,
+      SkipReason.BLACKLISTED_AUTHOR,
+      'the blacklist still applies to whitelisted authors',
+    );
+  });
+
+  it('treats an empty whitelist as no restriction', () => {
+    assert.equal(evaluatePost(post({ author: 'bob' }), { ...RULES, whitelist: [] }).reblog, true);
+  });
 });
 
 describe('shouldComment', () => {
@@ -168,5 +185,41 @@ describe('shouldComment', () => {
 describe('commentPermlink', () => {
   it('derives a lower-case alphanumeric permlink from the timestamp', () => {
     assert.equal(commentPermlink(new Date('2018-10-09T00:41:08.123Z')), '20181009t004108123z');
+  });
+});
+
+describe('renderComment', () => {
+  const target = { author: 'alice', permlink: 'hello-world', title: 'Hello {author}' };
+
+  it('fills in the author, permlink and title placeholders', () => {
+    assert.equal(
+      renderComment('Thanks @{author}! "{title}" ({permlink}) was resteemed by @{author}.', target),
+      'Thanks @alice! "Hello {author}" (hello-world) was resteemed by @alice.',
+    );
+  });
+
+  it('leaves unknown placeholders and plain text untouched', () => {
+    assert.equal(renderComment('Hi {name}, nice post!', target), 'Hi {name}, nice post!');
+  });
+
+  it('uses an empty title when the post has none', () => {
+    assert.equal(renderComment('[{title}]', { author: 'a', permlink: 'p' }), '[]');
+  });
+});
+
+describe('reputationScore', () => {
+  it('converts raw reputations to the familiar scores', () => {
+    assert.equal(reputationScore(0), 25, 'new accounts start at 25');
+    assert.equal(reputationScore('0'), 25);
+    assert.equal(reputationScore('1000000000'), 25);
+    assert.equal(reputationScore('40845997808'), 39);
+    assert.equal(reputationScore('4930027121105782'), 85);
+    assert.equal(reputationScore(-1_000_000_000_000), -2);
+  });
+
+  it('returns NaN for missing or invalid values', () => {
+    for (const raw of [undefined, null, '', 'abc', Number.POSITIVE_INFINITY]) {
+      assert.ok(Number.isNaN(reputationScore(raw)), String(raw));
+    }
   });
 });

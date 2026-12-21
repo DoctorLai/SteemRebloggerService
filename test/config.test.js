@@ -41,6 +41,9 @@ describe('resolveConfig', () => {
       tags: ['coding'],
       blacklist: [],
       blacklistTags: [],
+      whitelist: [],
+      minReputation: 0,
+      maxReblogsPerDay: 0,
       voteWeight: 0,
       comment: '',
       commentBlacklist: [],
@@ -186,6 +189,30 @@ describe('resolveConfig', () => {
   it('rejects lists that contain non-strings', () => {
     const problems = problemsOf(() => resolve({ tags: ['coding', 7] }));
     assert.deepEqual(problems, ['"tags" must be a list of strings']);
+  });
+
+  it('validates the whitelist, reputation and daily limit settings', () => {
+    const { config } = resolve(
+      { whitelist: ['@Alice'] },
+      { env: { REBLOGGER_MIN_REPUTATION: '35', REBLOGGER_MAX_REBLOGS_PER_DAY: '20' } },
+    );
+    assert.deepEqual(config.whitelist, ['alice']);
+    assert.equal(config.minReputation, 35);
+    assert.equal(config.maxReblogsPerDay, 20);
+
+    const problems = problemsOf(() =>
+      resolve({ whitelist: ['not valid'], min_reputation: 101, max_reblogs_per_day: -1 }),
+    );
+    assert.deepEqual(problems, [
+      '"whitelist" contains "not valid", which is not a valid Steem account name',
+      '"min_reputation" must be an integer between 0 and 100 (0 disables the check)',
+      '"max_reblogs_per_day" must be an integer between 0 and 10000 (0 means unlimited)',
+    ]);
+  });
+
+  it('rejects malformed RPC node URLs', () => {
+    const problems = problemsOf(() => resolve({ rpc_nodes: ['https://ok.example', 'not a url'] }));
+    assert.deepEqual(problems, ['"rpc_nodes" contains "not a url", which is not a valid URL']);
   });
 });
 

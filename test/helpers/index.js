@@ -102,6 +102,10 @@ class FakeSteemClient {
     this.propertyErrors = [];
     /** Block numbers for which getBlock() returns null once. */
     this.unavailableBlocks = new Set();
+    /** Raw reputation per account name, served by getAccounts(). */
+    this.reputations = new Map();
+    /** When set, getAccounts() throws this error. */
+    this.accountsError = null;
     this.requestedBlocks = [];
     this.broadcasts = [];
     this.nodes = ['https://node-a.example', 'https://node-b.example'];
@@ -137,6 +141,15 @@ class FakeSteemClient {
       timestamp: '2026-12-21T00:00:00',
       transactions: operations.length > 0 ? [{ operations }] : [],
     };
+  }
+
+  async getAccounts(names) {
+    if (this.accountsError) {
+      throw this.accountsError;
+    }
+    return names
+      .filter((name) => this.reputations.has(name))
+      .map((name) => ({ name, reputation: this.reputations.get(name) }));
   }
 
   async reblog(args) {
@@ -186,6 +199,30 @@ async function getFreePort() {
   return port;
 }
 
+/**
+ * A complete service status, as returned by `RebloggerService#status()`.
+ *
+ * @param {Record<string, unknown>} [overrides]
+ */
+function makeStatus(overrides = {}) {
+  return {
+    status: 'ok',
+    healthy: true,
+    app: 'steem-reblogger-service/2.0.0',
+    account: 'bot',
+    dryRun: false,
+    rpcNode: 'https://node.example',
+    startedAt: '2026-12-21T10:00:00.000Z',
+    uptimeSeconds: 120,
+    lastBlock: { number: 100, processedAt: '2026-12-21T10:02:00.000Z' },
+    pendingPosts: 1,
+    pendingBroadcasts: 2,
+    reblogsLast24h: 3,
+    stats: { blocks: 40, matched: 4, skipped: 1, reblogs: 3, votes: 5, comments: 2, failures: 1 },
+    ...overrides,
+  };
+}
+
 module.exports = {
   FakeSteemClient,
   TEST_WIF,
@@ -194,5 +231,6 @@ module.exports = {
   createSink,
   getFreePort,
   makeConfig,
+  makeStatus,
   waitFor,
 };

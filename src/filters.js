@@ -8,6 +8,7 @@ const SkipReason = Object.freeze({
   REPLY_PERMLINK: 'reply-permlink',
   MENTIONS_ACCOUNT: 'mentions-account',
   NO_MATCHING_TAG: 'no-matching-tag',
+  NOT_WHITELISTED: 'not-whitelisted',
   BLACKLISTED_AUTHOR: 'blacklisted-author',
   BLACKLISTED_TAG: 'blacklisted-tag',
 });
@@ -85,6 +86,7 @@ function findCommon(values, candidates) {
  * @property {readonly string[]} tags a post must have at least one of these tags.
  * @property {readonly string[]} blacklist authors that are never reblogged.
  * @property {readonly string[]} blacklistTags posts with any of these tags are never reblogged.
+ * @property {readonly string[]} [whitelist] when not empty, only these authors are reblogged.
  */
 
 /**
@@ -100,7 +102,8 @@ function findCommon(values, candidates) {
  *
  * Only root posts by other authors qualify. Posts that mention the bot
  * account in their body are skipped, as are posts without a configured tag,
- * blacklisted authors and posts carrying a blacklisted tag.
+ * authors missing from a non-empty whitelist, blacklisted authors and posts
+ * carrying a blacklisted tag.
  *
  * @param {Record<string, unknown> | null | undefined} post
  * @param {Rules} rules
@@ -125,6 +128,10 @@ function evaluatePost(post, rules) {
   const tags = postTags(post);
   if (findCommon(tags, rules.tags) === undefined) {
     return { reblog: false, reason: SkipReason.NO_MATCHING_TAG, tags };
+  }
+  const { whitelist = [] } = rules;
+  if (whitelist.length > 0 && !whitelist.includes(post.author)) {
+    return { reblog: false, reason: SkipReason.NOT_WHITELISTED, tags };
   }
   if (rules.blacklist.includes(post.author)) {
     return { reblog: false, reason: SkipReason.BLACKLISTED_AUTHOR, tags };
@@ -169,6 +176,44 @@ function commentPermlink(date = new Date()) {
     .toLowerCase();
 }
 
+const COMMENT_PLACEHOLDER = /\{(author|permlink|title)\}/g;
+
+/**
+ * Fills the placeholders `{author}`, `{permlink}` and `{title}` of a comment
+ * template with the values of the post. Other text is left untouched.
+ *
+ * @param {string} template
+ * @param {{ author: string, permlink: string, title?: unknown }} post
+ * @returns {string}
+ */
+function renderComment(template, post) {
+  const values = {
+    author: post.author,
+    permlink: post.permlink,
+    title: typeof post.title === 'string' ? post.title : '',
+  };
+  return template.replace(COMMENT_PLACEHOLDER, (_match, name) => values[name]);
+}
+
+/**
+ * Converts a raw Steem reputation (as returned by `get_accounts`) into the
+ * familiar score shown by Steemit, where new accounts start at 25.
+ *
+ * @param {string | number} raw
+ * @returns {number} the score, truncated to an integer; `NaN` for invalid input.
+ */
+function reputationScore(raw) {
+  if (raw === null || raw === undefined || raw === '') {
+    return Number.NaN;
+  }
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    return Number.NaN;
+  }
+  const magnitude = value === 0 ? 0 : Math.max(Math.log10(Math.abs(value)) - 9, 0);
+  return Math.trunc((value < 0 ? -magnitude : magnitude) * 9 + 25);
+}
+
 module.exports = {
   SkipReason,
   commentPermlink,
@@ -176,5 +221,7 @@ module.exports = {
   extractTags,
   normalizeTag,
   postTags,
+  renderComment,
+  reputationScore,
   shouldComment,
 };

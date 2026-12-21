@@ -2,13 +2,19 @@
 
 const http = require('node:http');
 const { silentLogger } = require('./logger');
+const { METRICS_CONTENT_TYPE, formatMetrics } = require('./metrics');
 
 const HEALTH_PATHS = new Set(['/health', '/healthz']);
+const METRICS_PATH = '/metrics';
+const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
 
 /**
- * Creates an HTTP server exposing `GET /health` (alias `/healthz`).
- * It responds with the service status as JSON, using status code 200 when
- * healthy and 503 otherwise, so it works directly as a liveness probe.
+ * Creates an HTTP server for monitoring:
+ *
+ * - `GET /health` (alias `/healthz`) responds with the service status as
+ *   JSON, using status code 200 when healthy and 503 otherwise, so it works
+ *   directly as a liveness probe;
+ * - `GET /metrics` exposes the same data in the Prometheus text format.
  *
  * @param {object} options
  * @param {() => { healthy: boolean }} options.getStatus
@@ -18,7 +24,8 @@ const HEALTH_PATHS = new Set(['/health', '/healthz']);
 function createHealthServer({ getStatus, logger = silentLogger }) {
   return http.createServer((req, res) => {
     const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-    if (!HEALTH_PATHS.has(pathname)) {
+    const isHealth = HEALTH_PATHS.has(pathname);
+    if (!isHealth && pathname !== METRICS_PATH) {
       sendJson(res, 404, { error: 'Not Found' });
       return;
     }
@@ -27,24 +34,30 @@ function createHealthServer({ getStatus, logger = silentLogger }) {
       sendJson(res, 405, { error: 'Method Not Allowed' });
       return;
     }
-    let status;
+    let response;
     try {
-      status = getStatus();
+      const status = getStatus();
+      response = isHealth
+        ? [status.healthy ? 200 : 503, JSON_CONTENT_TYPE, JSON.stringify(status)]
+        : [200, METRICS_CONTENT_TYPE, formatMetrics(status)];
     } catch (err) {
-      logger.error('Failed to compute health status', { err });
+      logger.error('Failed to compute the service status', { err });
       sendJson(res, 500, { error: 'Internal Server Error' });
       return;
     }
-    sendJson(res, status.healthy ? 200 : 503, status, req.method === 'HEAD');
+    send(res, ...response, req.method === 'HEAD');
   });
 }
 
 function sendJson(res, statusCode, body, headersOnly = false) {
-  const payload = JSON.stringify(body);
+  send(res, statusCode, JSON_CONTENT_TYPE, JSON.stringify(body), headersOnly);
+}
+
+function send(res, statusCode, contentType, payload, headersOnly) {
   res.writeHead(statusCode, {
     'Cache-Control': 'no-store',
     'Content-Length': Buffer.byteLength(payload),
-    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Type': contentType,
   });
   res.end(headersOnly ? undefined : payload);
 }

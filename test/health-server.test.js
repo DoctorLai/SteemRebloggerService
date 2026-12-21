@@ -6,7 +6,7 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 const { closeServer, createHealthServer, listen } = require('../src/health-server');
 const { probe } = require('../src/healthcheck');
-const { createRecordingLogger, getFreePort } = require('./helpers');
+const { createRecordingLogger, getFreePort, makeStatus } = require('./helpers');
 
 const HEALTHCHECK_SCRIPT = path.join(__dirname, '..', 'src', 'healthcheck.js');
 
@@ -62,7 +62,7 @@ describe('health server', () => {
   });
 
   it('responds 404 to unknown paths', async () => {
-    const response = await fetch(`${baseUrl}/metrics`);
+    const response = await fetch(`${baseUrl}/status`);
     assert.equal(response.status, 404);
   });
 
@@ -70,7 +70,22 @@ describe('health server', () => {
     status = new Error('boom');
     const response = await fetch(`${baseUrl}/health`);
     assert.equal(response.status, 500);
-    assert.equal(logger.entries.at(-1).message, 'Failed to compute health status');
+    assert.equal(logger.entries.at(-1).message, 'Failed to compute the service status');
+  });
+
+  it('serves Prometheus metrics, even when unhealthy', async () => {
+    status = makeStatus({ healthy: false });
+    const response = await fetch(`${baseUrl}/metrics`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'text/plain; version=0.0.4; charset=utf-8');
+    assert.match(await response.text(), /^steem_reblogger_up 0$/m);
+  });
+
+  it('responds 500 instead of crashing when the metrics cannot be rendered', async () => {
+    status = { healthy: true };
+    const response = await fetch(`${baseUrl}/metrics`);
+    assert.equal(response.status, 500);
+    assert.equal((await fetch(`${baseUrl}/health`)).status, 200, 'the server keeps running');
   });
 
   it('fails to listen on a port that is already in use', async () => {

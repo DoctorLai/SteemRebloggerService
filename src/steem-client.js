@@ -74,6 +74,14 @@ class SteemClient {
   }
 
   /**
+   * @param {string[]} names account names.
+   * @returns {Promise<object[]>} the accounts that exist, including their raw `reputation`.
+   */
+  getAccounts(names) {
+    return call(this.#steem.api, 'getAccounts', names);
+  }
+
+  /**
    * Reblogs (resteems) a post: a `custom_json` operation with id `follow`.
    *
    * @param {{ wif: string, account: string, author: string, permlink: string }} params

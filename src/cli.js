@@ -145,7 +145,9 @@ async function runUntilSignal({ service, config, logger, signals }) {
   if (config.healthPort > 0) {
     server = createHealthServer({ getStatus: () => service.status(), logger });
     await listen(server, config.healthPort);
-    logger.info(`Health endpoint listening on port ${config.healthPort}`, { path: '/health' });
+    logger.info(`Monitoring endpoints listening on port ${config.healthPort}`, {
+      paths: '/health,/metrics',
+    });
   }
   service.start();
   const signal = await waitForSignal(signals);
@@ -177,13 +179,21 @@ function waitForSignal(emitter) {
   });
 }
 
-/** Runs {@link main} as the process entry point and exits with its code. */
-function start() {
-  main().then(
-    (code) => process.exit(code),
+/**
+ * Runs {@link main} as the process entry point and exits with its code.
+ *
+ * @param {object} [deps] injectable for tests.
+ * @param {() => Promise<number>} [deps.run]
+ * @param {(code: number) => void} [deps.exit]
+ * @param {{ write(chunk: string): unknown }} [deps.stderr]
+ * @returns {Promise<void>}
+ */
+function start({ run = main, exit = process.exit, stderr = process.stderr } = {}) {
+  return run().then(
+    (code) => exit(code),
     (err) => {
-      process.stderr.write(`Fatal error: ${err?.stack ?? err}\n`);
-      process.exit(1);
+      stderr.write(`Fatal error: ${err?.stack ?? err}\n`);
+      exit(1);
     },
   );
 }
