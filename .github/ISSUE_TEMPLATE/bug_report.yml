@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a problem with the Steem Reblogger Service
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+        **Never share your posting key.** Remove secrets from any logs or configuration you paste.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the problem and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Configure ...
+        2. Run ...
+        3. See ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Logs with `log_level` set to `debug` help most. Redact any secrets.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `npm run start -- --version`, or the Docker image tag.
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How do you run the service?
+      options:
+        - Docker / Docker Compose
+        - Node.js (npm start)
+        - pm2
+        - Other
+    validations:
+      required: true
