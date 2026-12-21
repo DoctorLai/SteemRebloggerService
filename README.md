@@ -12,7 +12,7 @@
 [![Code style: Prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://prettier.io/)
 [![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)](docs/deployment.md)
 [![Translations](https://img.shields.io/badge/i18n-25%20languages-blueviolet)](docs/translations.md)
-[![Privacy: no tracking](https://img.shields.io/badge/privacy-no%20tracking-success)](PRIVACY.md)
+[![Privacy policy](https://img.shields.io/badge/privacy-policy-blue)](PRIVACY.md)
 
 <!-- Repository -->
 
@@ -310,7 +310,8 @@ from forks, in the job summary). See [CONTRIBUTING.md](CONTRIBUTING.md).
   `REBLOGGER_POSTING_KEY` or `REBLOGGER_POSTING_KEY_FILE` (Docker secrets) over the config file.
 - The posting key is never logged, and `--check` redacts it. The documentation website never asks
   for it.
-- Neither the bot nor the website collects any data: see [PRIVACY.md](PRIVACY.md).
+- The bot collects no data. The documentation website uses Google Analytics and Google AdSense:
+  see [PRIVACY.md](PRIVACY.md).
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

@@ -113,6 +113,8 @@
   "faq.hive.answer": "Tidak. Ia hanya untuk rantaian blok Steem.",
   "faq.privacy.question": "Adakah laman web ini mengumpul data?",
   "faq.privacy.answer": "Tidak. Laman ini tidak mempunyai kuki, analitik atau penjejak. Ia hanya menyimpan bahasa dan tema anda dalam pelayar anda.",
+  "faq.privacy.analytics": "Google Analytics mengukur lawatan ke laman web ini dan mungkin menetapkan kuki.",
+  "faq.privacy.adsense": "Google AdSense memaparkan iklan di laman web ini dan mungkin menggunakan kuki untuk memperibadikannya.",
   "footer.version": "Versi:",
   "footer.license": "Diterbitkan di bawah Lesen MIT.",
   "footer.docs": "Dokumentasi",

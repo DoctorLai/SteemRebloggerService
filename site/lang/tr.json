@@ -113,6 +113,8 @@
   "faq.hive.answer": "Hayır. Yalnızca Steem blokzinciri için tasarlanmıştır.",
   "faq.privacy.question": "Bu web sitesi veri topluyor mu?",
   "faq.privacy.answer": "Hayır. Çerez, analiz aracı veya izleyici yoktur. Yalnızca dil ve tema tercihinizi tarayıcınızda saklar.",
+  "faq.privacy.analytics": "Google Analytics bu web sitesinin ziyaretlerini ölçer ve çerez kullanabilir.",
+  "faq.privacy.adsense": "Google AdSense bu web sitesinde reklam gösterir ve reklamları kişiselleştirmek için çerez kullanabilir.",
   "footer.version": "Sürüm:",
   "footer.license": "MIT lisansıyla yayımlanmıştır.",
   "footer.docs": "Belgeler",

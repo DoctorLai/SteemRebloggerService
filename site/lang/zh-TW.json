@@ -113,6 +113,8 @@
   "faq.hive.answer": "不支援。它只適用於 Steem 區塊鏈。",
   "faq.privacy.question": "本網站會蒐集資料嗎？",
   "faq.privacy.answer": "不會。本網站沒有 Cookie、分析工具或追蹤器，只會在你的瀏覽器中儲存語言與主題設定。",
+  "faq.privacy.analytics": "Google Analytics 會統計本網站的瀏覽情況，並可能設定 Cookie。",
+  "faq.privacy.adsense": "Google AdSense 會在本網站顯示廣告，並可能使用 Cookie 提供個人化廣告。",
   "footer.version": "版本：",
   "footer.license": "以 MIT 授權條款釋出。",
   "footer.docs": "說明文件",

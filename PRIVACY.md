@@ -1,7 +1,8 @@
 # Privacy policy
 
 The Steem Reblogger Service is self-hosted, open-source software. This document explains what
-data the bot and its documentation website handle. In short: **nothing is collected**.
+data the bot and its documentation website handle. In short: the bot collects nothing, and the
+website uses Google Analytics and Google AdSense.
 
 ## The bot
 
@@ -27,8 +28,15 @@ complying with the rules that apply to them.
 The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is a static page
 hosted on GitHub Pages.
 
-- **No cookies, analytics, trackers or advertising.** The page loads no third-party scripts,
-  fonts or images.
+- **Google Analytics.** Like the other pages of doctorlai.github.io, the website loads the shared
+  Google tag `https://doctorlai.github.io/ga.js` to measure visits with Google Analytics. Google
+  may set cookies and receives technical data such as your IP address, your browser and the pages
+  you visit. Local copies served over `http`, such as `npm run preview`, are not measured. You
+  can opt out with the [Google Analytics opt-out add-on](https://tools.google.com/dlpage/gaoptout).
+- **Google AdSense.** The website shows ads from Google AdSense. Google and its partners may use
+  cookies to show ads based on your visits to this and other websites. You can turn off
+  personalised ads in [My Ad Center](https://myadcenter.google.com/). See also
+  [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
 - **Local preferences only.** Your language and theme choices are kept in your browser's
   `localStorage`, under keys prefixed with `steem-reblogger-service.`. They never leave your
   device; clear them through your browser settings.
@@ -37,6 +45,9 @@ hosted on GitHub Pages.
 - **Hosting.** GitHub serves the website and may log technical data such as IP addresses, as
   described in the
   [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+Both Google services are configured in [`site/site.config.json`](site/site.config.json). Copies of
+the website published by others may use different settings.
 
 ## Contact
 

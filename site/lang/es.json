@@ -113,6 +113,8 @@
   "faq.hive.answer": "No. Solo está pensado para la cadena de bloques Steem.",
   "faq.privacy.question": "¿Este sitio web recopila datos?",
   "faq.privacy.answer": "No. No tiene cookies, analíticas ni rastreadores. Solo guarda tu idioma y tu tema en tu navegador.",
+  "faq.privacy.analytics": "Google Analytics mide las visitas a este sitio web y puede usar cookies.",
+  "faq.privacy.adsense": "Google AdSense muestra anuncios en este sitio web y puede usar cookies para personalizarlos.",
   "footer.version": "Versión:",
   "footer.license": "Publicado bajo la licencia MIT.",
   "footer.docs": "Documentación",

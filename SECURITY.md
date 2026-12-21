@@ -42,7 +42,8 @@ container or host, so publish `health_port` only to trusted networks, for exampl
 
 ## Documentation website
 
-The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is a static page
-without cookies, analytics or third-party resources. Its configuration generator runs entirely in
-the browser, never asks for the posting key and sends nothing over the network. See
-[PRIVACY.md](PRIVACY.md) for details.
+The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is a static page.
+Its only third-party scripts are Google Analytics and Google AdSense (see [PRIVACY.md](PRIVACY.md)),
+which run in the page like any other script. The configuration generator runs entirely in the
+browser, never asks for the posting key and sends nothing over the network: never type a key into
+the website.

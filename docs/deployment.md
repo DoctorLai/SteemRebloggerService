@@ -213,6 +213,13 @@ The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) 
 To enable it once, set **Settings → Pages → Build and deployment → Source** to
 **GitHub Actions**. Forks can publish their own copy the same way.
 
+The website loads Google Analytics, through the shared tag `https://doctorlai.github.io/ga.js`, and
+Google AdSense. Both are configured in [`site/site.config.json`](../site/site.config.json): set
+`analytics.enabled` or `adsense.enabled` to `false` to remove a tag, or change `analytics.src` (an
+`https` URL) or `adsense.client` (`ca-pub-` followed by 16 digits). `npm run build` validates the
+file, and the privacy answer of the website follows these settings. Forks should disable both or
+use their own IDs.
+
 The [Badges](../.github/workflows/badges.yml) workflow keeps the data of the dynamic JavaScript
 badge in the `badges` branch, because `main` is protected. It needs no setup: the branch is
 created on its first run.

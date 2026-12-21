@@ -113,6 +113,8 @@
   "faq.hive.answer": "Không. Bot chỉ dành cho chuỗi khối Steem.",
   "faq.privacy.question": "Trang web này có thu thập dữ liệu không?",
   "faq.privacy.answer": "Không. Trang không có cookie, công cụ phân tích hay trình theo dõi. Trang chỉ lưu ngôn ngữ và giao diện bạn chọn trong trình duyệt.",
+  "faq.privacy.analytics": "Google Analytics đo lường lượt truy cập trang web này và có thể đặt cookie.",
+  "faq.privacy.adsense": "Google AdSense hiển thị quảng cáo trên trang web này và có thể dùng cookie để cá nhân hóa quảng cáo.",
   "footer.version": "Phiên bản:",
   "footer.license": "Phát hành theo giấy phép MIT.",
   "footer.docs": "Tài liệu",

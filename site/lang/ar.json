@@ -113,6 +113,8 @@
   "faq.hive.answer": "لا. إنه مخصّص لسلسلة كتل Steem فقط.",
   "faq.privacy.question": "هل يجمع هذا الموقع بيانات؟",
   "faq.privacy.answer": "لا. لا يحتوي على ملفات تعريف ارتباط أو أدوات تحليل أو أدوات تتبّع. يحفظ فقط لغتك وسمتك في متصفحك.",
+  "faq.privacy.analytics": "يقيس Google Analytics زيارات هذا الموقع وقد يستخدم ملفات تعريف الارتباط.",
+  "faq.privacy.adsense": "يعرض Google AdSense إعلانات على هذا الموقع وقد يستخدم ملفات تعريف الارتباط لتخصيصها.",
   "footer.version": "الإصدار:",
   "footer.license": "صادر بموجب رخصة MIT.",
   "footer.docs": "التوثيق",

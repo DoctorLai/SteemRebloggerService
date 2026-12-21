@@ -7,8 +7,10 @@ const path = require('node:path');
 const builder = require('../site/assets/config-builder');
 const i18n = require('../site/assets/i18n');
 const {
+  applyConditions,
   buildSite,
   loadLocales,
+  loadSiteConfig,
   localizeHtml,
   siteVersion,
   validateLocales,
@@ -19,6 +21,21 @@ const { TEST_WIF } = require('./helpers');
 const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const VERSION = { label: '2026-12-21 (abc1234)', date: '2026-12-21', commit: 'abc1234' };
+const NO_TAGS = { analytics: { enabled: false, src: '' }, adsense: { enabled: false, client: '' } };
+
+/** The keys of the privacy answers that a built page shows. */
+function privacyAnswers(html) {
+  return [...html.matchAll(/data-i18n="(faq\.privacy\.(?!question)[^"]+)"/g)].map(([, key]) => key);
+}
+
+function withTempDir(prefix, fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  try {
+    return fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 function memoryStorage() {
   const items = new Map();
@@ -320,6 +337,35 @@ describe('buildSite', () => {
     });
     assert.ok(fs.existsSync(path.join(outDir, 'lang', 'zh-TW.json')));
     assert.ok(fs.existsSync(path.join(outDir, 'assets', 'app.js')));
+    assert.ok(!fs.existsSync(path.join(outDir, 'site.config.json')));
+  });
+
+  it('adds the enabled Google tags and the matching privacy answers', () => {
+    buildSite({
+      outDir,
+      version: VERSION,
+      siteConfig: {
+        analytics: { enabled: true, src: 'https://example.com/ga.js' },
+        adsense: { enabled: true, client: 'ca-pub-0123456789012345' },
+      },
+    });
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    assert.match(html, /\n {4}<script async src="https:\/\/example\.com\/ga\.js"><\/script>\n/);
+    assert.ok(
+      html.includes(
+        '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' +
+          '?client=ca-pub-0123456789012345" crossorigin="anonymous"></script>',
+      ),
+    );
+    assert.deepEqual(privacyAnswers(html), ['faq.privacy.analytics', 'faq.privacy.adsense']);
+    assert.ok(!html.includes('data-if'));
+  });
+
+  it('leaves out the disabled tags', () => {
+    buildSite({ outDir, version: VERSION, siteConfig: NO_TAGS });
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    assert.ok(!/<script async|%%/.test(html));
+    assert.deepEqual(privacyAnswers(html), ['faq.privacy.answer']);
   });
 
   it('refuses to build with broken translations', () => {
@@ -344,6 +390,47 @@ describe('buildSite', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('loadSiteConfig', () => {
+  it('disables the tags without a configuration file', () => {
+    withTempDir('reblogger-site-config-', (dir) => assert.deepEqual(loadSiteConfig(dir), NO_TAGS));
+  });
+
+  it('accepts only well-formed script URLs and publisher IDs', () => {
+    withTempDir('reblogger-site-config-', (dir) => {
+      const write = (config) =>
+        fs.writeFileSync(path.join(dir, 'site.config.json'), JSON.stringify(config));
+      const valid = {
+        analytics: { enabled: true, src: 'https://example.com/ga.js' },
+        adsense: { enabled: false, client: '' },
+      };
+      write(valid);
+      assert.deepEqual(loadSiteConfig(dir), valid);
+
+      write({
+        analytics: { enabled: true, src: 'https://example.com/"><script>' },
+        adsense: { enabled: 'yes', client: 'ca-pub-0123456789012345' },
+      });
+      assert.throws(
+        () => loadSiteConfig(dir),
+        new RegExp(
+          'Invalid site\\.config\\.json:\n {2}- "analytics\\.src" must look like https://example\\.com/analytics\\.js' +
+            '\n {2}- "adsense\\.enabled" must be true or false$',
+        ),
+      );
+
+      fs.writeFileSync(path.join(dir, 'site.config.json'), '{ broken');
+      assert.throws(() => loadSiteConfig(dir), /^Error: site\.config\.json: /);
+    });
+  });
+
+  it('rejects unknown conditions in the page', () => {
+    assert.throws(
+      () => applyConditions('  <p data-if="sometimes"></p>\n', {}),
+      /unknown condition data-if="sometimes"/,
+    );
   });
 });
 

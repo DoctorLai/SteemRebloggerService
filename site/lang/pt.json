@@ -113,6 +113,8 @@
   "faq.hive.answer": "Não. Ele foi feito apenas para a blockchain Steem.",
   "faq.privacy.question": "Este site coleta dados?",
   "faq.privacy.answer": "Não. Ele não tem cookies, análises nem rastreadores. Apenas guarda o seu idioma e o seu tema no seu navegador.",
+  "faq.privacy.analytics": "O Google Analytics mede as visitas a este site e pode definir cookies.",
+  "faq.privacy.adsense": "O Google AdSense exibe anúncios neste site e pode usar cookies para personalizá-los.",
   "footer.version": "Versão:",
   "footer.license": "Publicado sob a licença MIT.",
   "footer.docs": "Documentação",

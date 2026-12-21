@@ -113,6 +113,8 @@
   "faq.hive.answer": "不支持。它只适用于 Steem 区块链。",
   "faq.privacy.question": "本网站会收集数据吗？",
   "faq.privacy.answer": "不会。本网站没有 Cookie、统计分析或跟踪器，只会在你的浏览器中保存语言和主题设置。",
+  "faq.privacy.analytics": "Google Analytics 会统计本网站的访问情况，并可能设置 Cookie。",
+  "faq.privacy.adsense": "Google AdSense 会在本网站展示广告，并可能使用 Cookie 来个性化广告。",
   "footer.version": "版本：",
   "footer.license": "基于 MIT 许可证发布。",
   "footer.docs": "文档",

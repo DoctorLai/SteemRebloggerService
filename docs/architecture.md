@@ -159,13 +159,17 @@ terminates the process immediately.
 
 ## Documentation website
 
-The website in [`site/`](../site) is plain HTML, CSS and JavaScript, without a framework or any
-external resource:
+The website in [`site/`](../site) is plain HTML, CSS and JavaScript, without a framework. Its only
+external resources are the Google Analytics and Google AdSense tags:
 
 - `index.html` is a template. Translated elements carry `data-i18n="key"` attributes.
 - `scripts/build-site.js` validates every `lang/<code>.json` file against `en.json` (same keys,
   same code spans and placeholders), pre-renders the English texts, embeds the English catalog
   for offline use and stamps the version: the date and hash of the last commit.
+- `site.config.json` enables the Google tags, which the build inserts into the page head; the file
+  itself is not published. Elements marked with `data-if="analytics"`, `"adsense"` or
+  `"no-tracking"` are only kept when the condition holds, so the privacy answer of the FAQ always
+  matches the configuration.
 - In the browser, `assets/i18n.js` picks the language (`?lang=`, the saved preference, then the
   browser languages) and `assets/app.js` swaps the texts, switches the writing direction for
   Arabic, Persian and Urdu, and stores preferences in `localStorage` under keys prefixed with

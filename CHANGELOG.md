@@ -32,7 +32,8 @@ documentation website. Existing `config.json` files keep working, and so does
 - `Dockerfile`, `docker-compose.yml` and a pm2 `ecosystem.config.js`.
 - Documentation website (GitHub Pages) with a tutorial, the configuration reference and an
   interactive configuration generator, in 25 languages, with light and dark themes. It shows the
-  version it was built from.
+  version it was built from, and loads Google Analytics and Google AdSense, configured in
+  `site/site.config.json`.
 - npm scripts: `check` (alias `ci`), `coverage`, `build`, `preview`, `test:watch`,
   `docker:build`, `lint:fix` and `format:check`.
 - GitHub Actions workflows: CI (lint, site build, tests on Node.js 22, 24 and 26, dependency

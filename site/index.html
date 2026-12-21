@@ -10,6 +10,8 @@
     <meta name="version" content="%%VERSION%%" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css" />
+    <!-- %%ANALYTICS%% -->
+    <!-- %%ADSENSE%% -->
     <script id="i18n-fallback" type="application/json">
       %%DEFAULT_MESSAGES%%
     </script>
@@ -490,7 +492,9 @@ docker compose logs -f</code></pre>
           </details>
           <details>
             <summary data-i18n="faq.privacy.question"></summary>
-            <p data-i18n="faq.privacy.answer"></p>
+            <p data-i18n="faq.privacy.answer" data-if="no-tracking"></p>
+            <p data-i18n="faq.privacy.analytics" data-if="analytics"></p>
+            <p data-i18n="faq.privacy.adsense" data-if="adsense"></p>
           </details>
         </div>
       </section>

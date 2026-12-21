@@ -113,6 +113,8 @@
   "faq.hive.answer": "Нет. Он предназначен только для блокчейна Steem.",
   "faq.privacy.question": "Собирает ли этот сайт данные?",
   "faq.privacy.answer": "Нет. На нём нет файлов cookie, аналитики и трекеров. Он лишь сохраняет выбранные язык и тему в вашем браузере.",
+  "faq.privacy.analytics": "Google Analytics измеряет посещаемость этого сайта и может устанавливать файлы cookie.",
+  "faq.privacy.adsense": "Google AdSense показывает рекламу на этом сайте и может использовать файлы cookie для её персонализации.",
   "footer.version": "Версия:",
   "footer.license": "Распространяется по лицензии MIT.",
   "footer.docs": "Документация",

@@ -2,7 +2,8 @@
 'use strict';
 
 // Builds the documentation site from site/ into dist/: validates every
-// translation, pre-renders the English texts into index.html, and stamps the
+// translation, pre-renders the English texts into index.html, adds the Google
+// Analytics and AdSense tags enabled in site/site.config.json, and stamps the
 // version ("2026-12-21 (abc1234)": date and hash of the last commit).
 
 const { execFileSync } = require('node:child_process');
@@ -20,6 +21,14 @@ const ROOT = path.join(__dirname, '..');
 const SOURCE_DIR = path.join(ROOT, 'site');
 const OUTPUT_DIR = path.join(ROOT, 'dist');
 
+const SITE_CONFIG_FILE = 'site.config.json';
+const SCRIPT_URL = /^https:\/\/[^\s"'<>]+$/;
+const ADSENSE_CLIENT = /^ca-pub-\d{16}$/;
+const ADSENSE_SCRIPT = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+const TAG_PLACEHOLDER = /^([ \t]*)<!-- %%(ANALYTICS|ADSENSE)%% -->\r?\n/gm;
+// An element on its own line, kept only when its condition holds.
+const CONDITIONAL_ELEMENT =
+  /^([ \t]*)<([a-z][a-z0-9]*)\b([^>]*?)\s+data-if="([^"]+)"([^>]*)>([\s\S]*?)<\/\2>(\r?\n)?/gm;
 const LOCALIZED_ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'content'];
 const PLACEHOLDER = /\{[a-z]+\}/g;
 const TRANSLATED_ELEMENT =
@@ -131,6 +140,107 @@ function validateLocales(locales, { languages = LANGUAGES, reference = DEFAULT_L
   return problems;
 }
 
+/**
+ * Reads the third-party tags of the site from `site.config.json`: Google
+ * Analytics (`analytics.src`, a script URL) and Google AdSense
+ * (`adsense.client`, the publisher ID). A missing file disables both.
+ *
+ * @param {string} sourceDir
+ * @returns {SiteConfig}
+ */
+function loadSiteConfig(sourceDir) {
+  const file = path.join(sourceDir, SITE_CONFIG_FILE);
+  if (!fs.existsSync(file)) {
+    return validateSiteConfig({});
+  }
+  let raw;
+  try {
+    raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`${SITE_CONFIG_FILE}: ${err.message}`, { cause: err });
+  }
+  return validateSiteConfig(raw);
+}
+
+/**
+ * @typedef {object} SiteConfig
+ * @property {{ enabled: boolean, src: string }} analytics
+ * @property {{ enabled: boolean, client: string }} adsense
+ */
+
+/**
+ * Validates the content of `site.config.json`. The values end up in the
+ * page, so only well-formed URLs and publisher IDs are accepted.
+ *
+ * @param {unknown} raw
+ * @returns {SiteConfig}
+ */
+function validateSiteConfig(raw) {
+  const problems = [];
+  const section = (name, field, pattern, example) => {
+    const value = raw?.[name] ?? {};
+    if (value.enabled !== undefined && typeof value.enabled !== 'boolean') {
+      problems.push(`"${name}.enabled" must be true or false`);
+    }
+    const enabled = value.enabled === true;
+    if (enabled && !(typeof value[field] === 'string' && pattern.test(value[field]))) {
+      problems.push(`"${name}.${field}" must look like ${example}`);
+    }
+    return { enabled, [field]: enabled ? value[field] : '' };
+  };
+  const config = {
+    analytics: section('analytics', 'src', SCRIPT_URL, 'https://example.com/analytics.js'),
+    adsense: section('adsense', 'client', ADSENSE_CLIENT, 'ca-pub-0123456789012345'),
+  };
+  if (problems.length > 0) {
+    throw new Error(`Invalid ${SITE_CONFIG_FILE}:\n  - ${problems.join('\n  - ')}`);
+  }
+  return config;
+}
+
+/**
+ * Keeps the elements marked with `data-if="condition"` whose condition holds,
+ * and removes the others (with their line).
+ *
+ * @param {string} html
+ * @param {Record<string, boolean>} conditions
+ * @returns {string}
+ */
+function applyConditions(html, conditions) {
+  return html.replace(
+    CONDITIONAL_ELEMENT,
+    (_match, indent, tag, before, condition, after, content, newline = '') => {
+      if (!Object.hasOwn(conditions, condition)) {
+        throw new Error(`index.html uses the unknown condition data-if="${condition}"`);
+      }
+      return conditions[condition]
+        ? `${indent}<${tag}${before}${after}>${content}</${tag}>${newline}`
+        : '';
+    },
+  );
+}
+
+/**
+ * Replaces the `<!-- %%ANALYTICS%% -->` and `<!-- %%ADSENSE%% -->` lines with
+ * the enabled tags.
+ *
+ * @param {string} html
+ * @param {SiteConfig} siteConfig
+ * @returns {string}
+ */
+function insertTags(html, { analytics, adsense }) {
+  const tags = {
+    ANALYTICS: analytics.enabled && `<script async src="${escapeHtml(analytics.src)}"></script>`,
+    ADSENSE:
+      adsense.enabled &&
+      `<script async src="${ADSENSE_SCRIPT}?client=${escapeHtml(adsense.client)}" ` +
+        'crossorigin="anonymous"></script>',
+  };
+  return html.replace(TAG_PLACEHOLDER, (_match, indent, name) =>
+    tags[name] ? `${indent}${tags[name]}\n` : '',
+  );
+}
+
 function setAttribute(tag, name, value) {
   const escaped = escapeHtml(value);
   const existing = new RegExp(`(\\s${name}=")[^"]*(")`);
@@ -181,6 +291,7 @@ function localizeHtml(html, messages) {
  * @param {string} [options.outDir]
  * @param {{ label: string, date: string, commit: string }} [options.version]
  * @param {string} [options.release] the package version.
+ * @param {SiteConfig} [options.siteConfig] defaults to `site.config.json`.
  * @returns {{ outDir: string, version: string, languages: number }}
  */
 function buildSite({
@@ -188,6 +299,7 @@ function buildSite({
   outDir = OUTPUT_DIR,
   version = siteVersion(),
   release = pkg.version,
+  siteConfig = loadSiteConfig(sourceDir),
 } = {}) {
   const locales = loadLocales(path.join(sourceDir, 'lang'));
   const problems = validateLocales(locales);
@@ -197,10 +309,18 @@ function buildSite({
   const english = locales[DEFAULT_LANGUAGE];
 
   fs.rmSync(outDir, { recursive: true, force: true });
-  fs.cpSync(sourceDir, outDir, { recursive: true });
+  fs.cpSync(sourceDir, outDir, {
+    recursive: true,
+    filter: (source) => source !== path.join(sourceDir, SITE_CONFIG_FILE),
+  });
 
-  const template = fs.readFileSync(path.join(sourceDir, 'index.html'), 'utf8');
-  const html = localizeHtml(template, english)
+  const { analytics, adsense } = siteConfig;
+  const template = applyConditions(fs.readFileSync(path.join(sourceDir, 'index.html'), 'utf8'), {
+    analytics: analytics.enabled,
+    adsense: adsense.enabled,
+    'no-tracking': !analytics.enabled && !adsense.enabled,
+  });
+  const html = insertTags(localizeHtml(template, english), siteConfig)
     .replaceAll('%%VERSION%%', () => escapeHtml(version.label))
     .replaceAll('%%RELEASE%%', () => escapeHtml(release))
     .replace('%%DEFAULT_MESSAGES%%', () => JSON.stringify(english).replace(/</g, '\\u003c'));
@@ -228,4 +348,12 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildSite, loadLocales, localizeHtml, siteVersion, validateLocales };
+module.exports = {
+  applyConditions,
+  buildSite,
+  loadLocales,
+  loadSiteConfig,
+  localizeHtml,
+  siteVersion,
+  validateLocales,
+};
