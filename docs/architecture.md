@@ -8,7 +8,7 @@ This document describes how the service works internally. For usage, see the
 ```mermaid
 flowchart TD
     CLI["cli.js<br/>arguments, config, signals"] --> Service
-    CLI --> Health["health-server.js<br/>GET /health"]
+    CLI --> Health["health-server.js<br/>GET /health, GET /metrics"]
     Health -. status .-> Service
     Service["service.js<br/>RebloggerService"] --> Stream["block-stream.js<br/>BlockStream"]
     Service --> Filters["filters.js<br/>evaluatePost / shouldComment"]
@@ -23,11 +23,12 @@ flowchart TD
 | `cli.js`           | Parses arguments, loads the configuration, wires the components together, starts the health server and shuts down on `SIGINT`/`SIGTERM`. |
 | `config.js`        | Loads `config.json` and `REBLOGGER_*` variables, validates and normalises every setting and returns a frozen configuration object.       |
 | `service.js`       | `RebloggerService`: turns matching posts into reblogs, votes and comments; tracks statistics and health.                                 |
-| `filters.js`       | Pure functions that decide whether a post is reblogged or receives a comment.                                                            |
+| `filters.js`       | Pure functions that decide whether a post is reblogged or receives a comment, render comments and convert reputations.                   |
 | `block-stream.js`  | `BlockStream`: emits the operations of every new block, in order, and survives RPC failures.                                             |
 | `steem-client.js`  | `SteemClient`: promise-based wrapper around steem-js with node failover and request timeouts.                                            |
 | `throttle.js`      | `Throttle`: runs broadcasts one at a time with a minimum interval.                                                                       |
-| `health-server.js` | HTTP server for `GET /health`.                                                                                                           |
+| `health-server.js` | HTTP server for `GET /health` and `GET /metrics`.                                                                                        |
+| `metrics.js`       | Renders the service status in the Prometheus text format.                                                                                |
 | `healthcheck.js`   | Probe for the Docker `HEALTHCHECK`.                                                                                                      |
 | `logger.js`        | Levelled logger with text and JSON output.                                                                                               |
 
@@ -64,8 +65,12 @@ The service only looks at `comment` operations, which Steem uses for both posts 
 | The permlink does not start with `re-`       | `reply-permlink`     |
 | The body does not mention the bot account    | `mentions-account`   |
 | At least one tag matches `tags`              | `no-matching-tag`    |
+| The author is in `whitelist`, if one is set  | `not-whitelisted`    |
 | The author is not in `blacklist`             | `blacklisted-author` |
 | No tag matches `blacklist_tags`              | `blacklisted-tag`    |
+
+Posts skipped by a blacklist are logged at `info` level. The other skip reasons are logged at
+`debug` level, except for invalid operations and replies, which are far too frequent.
 
 A post's tags are its category (`parent_permlink`) plus the tags in its `json_metadata`. The
 metadata is untrusted user input: malformed JSON or unexpected shapes yield no tags instead of an
@@ -73,6 +78,14 @@ exception.
 
 Steem emits another `comment` operation whenever a post is edited. The service remembers the
 last 10,000 posts it handled and ignores repeats, so edits are not reblogged twice.
+
+Two more checks apply to matching posts. When `max_reblogs_per_day` is set, the post is skipped if
+the reblogs of the last 24 hours plus the accepted posts that have not been reblogged yet have
+reached the limit. Counting those posts guarantees that the limit is never exceeded; a post stops
+counting as pending in the same step that records its reblog, or as soon as it is rejected, so it
+is never counted twice. When `min_reputation` is set,
+the author's account is fetched (`get_accounts`) and its raw reputation converted with the same
+formula as Steemit, before anything is broadcast; a failed lookup skips the post.
 
 ## Processing a post
 
@@ -84,13 +97,16 @@ sequenceDiagram
     participant S as RebloggerService
     participant T as Throttle
     participant C as SteemClient
+    opt min_reputation > 0
+        S->>C: get_accounts (author)
+    end
     S->>T: reblog
     T->>C: custom_json "follow" ["reblog", ...]
     alt reblog failed
         S-->>S: log, count the failure, stop
     end
     S->>T: vote (voting_percentage > 0)
-    S->>T: comment (comment set, author not in comment_blacklist)
+    S->>T: comment with placeholders filled (comment set, author not in comment_blacklist)
     S->>T: vote on own comment (comment_voting_percentage > 0)
 ```
 
@@ -119,11 +135,15 @@ vulnerabilities. `package.json` uses npm `overrides` to pin patched versions of 
 `cross-fetch`. The integration tests sign and broadcast real transactions with steem-js over a
 stubbed network to confirm that the overrides work.
 
-## Health
+## Health and metrics
 
 The service is healthy while it is running and has processed a block (or started) within the
 last two minutes. Since blocks arrive every 3 seconds, a longer gap means every RPC node is
 failing or the process is stuck.
+
+`RebloggerService#status()` is the single source of truth for monitoring: `/health` serves it as
+JSON and `/metrics` renders it as Prometheus gauges and counters. Rendering errors produce a
+`500` response instead of crashing the process.
 
 ## Shutdown
 
@@ -137,15 +157,39 @@ On `SIGINT` or `SIGTERM` the CLI:
 This fits within the 10-second grace period that Docker allows by default. A second signal
 terminates the process immediately.
 
+## Documentation website
+
+The website in [`site/`](../site) is plain HTML, CSS and JavaScript, without a framework or any
+external resource:
+
+- `index.html` is a template. Translated elements carry `data-i18n="key"` attributes.
+- `scripts/build-site.js` validates every `lang/<code>.json` file against `en.json` (same keys,
+  same code spans and placeholders), pre-renders the English texts, embeds the English catalog
+  for offline use and stamps the version: the date and hash of the last commit.
+- In the browser, `assets/i18n.js` picks the language (`?lang=`, the saved preference, then the
+  browser languages) and `assets/app.js` swaps the texts, switches the writing direction for
+  Arabic, Persian and Urdu, and stores preferences in `localStorage` under keys prefixed with
+  `steem-reblogger-service.`.
+- `assets/config-builder.js` turns the generator form into a `config.json`. It is a pure module,
+  and the tests check that its output passes the service's own validation.
+
+`i18n.js` and `config-builder.js` work both in the browser and in Node.js, so they are unit
+tested like the rest of the code.
+
 ## Testing
 
-Tests use Node's built-in `node:test` runner and never touch the network:
+Tests run with [Vitest](https://vitest.dev/) and `node:assert`, and never touch the network:
 
-- pure modules (`filters`, `config`, `logger`, `throttle`, `utils`) have unit tests;
+- pure modules (`filters`, `config`, `logger`, `metrics`, `throttle`, `utils`) and the website
+  modules have unit tests;
 - `BlockStream`, `RebloggerService` and the CLI run against `FakeSteemClient`, an in-memory
   blockchain that records broadcasts;
 - `SteemClient` is also tested with the real steem-js library and a stubbed `fetch`, which checks
   the JSON-RPC requests and the signed transactions;
-- the health endpoint and the Docker healthcheck probe run against real HTTP servers.
+- the health endpoint, the Docker healthcheck probe and the preview server run against real
+  HTTP servers;
+- every translation is checked for completeness and consistency.
 
-CI enforces coverage thresholds (90% of lines, 85% of branches and 90% of functions).
+`npm run coverage` enforces the thresholds of [vitest.config.mjs](../vitest.config.mjs) (90% of
+lines, statements and functions, 85% of branches). On pull requests, the Coverage workflow posts
+the report as a comment, or in the job summary for pull requests from forks.

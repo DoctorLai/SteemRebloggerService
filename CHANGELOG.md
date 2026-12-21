@@ -9,29 +9,39 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [2.0.0] - 2026-12-21
 
-A complete refactor into a tested, documented and containerised service. Existing `config.json`
-files keep working, and so does `pm2 start reblogger.js`.
+A complete refactor into a tested, documented and containerised service, with a multilingual
+documentation website. Existing `config.json` files keep working, and so does
+`pm2 start reblogger.js`.
 
 ### Added
 
 - Modular code base under `src/`, with JSDoc on every public function.
-- Test suite based on `node:test`: 140+ tests and 99% line coverage, including integration tests
-  that sign real transactions with steem-js over a stubbed network.
+- Test suite based on Vitest: about 200 tests with enforced coverage thresholds, including
+  integration tests that sign real transactions with steem-js over a stubbed network.
 - Configuration validation that reports every problem at once with a clear message.
 - `REBLOGGER_*` environment variables for every setting, `REBLOGGER_CONFIG` to choose the
   configuration file and `REBLOGGER_POSTING_KEY_FILE` for Docker secrets.
-- New settings: `comment_voting_percentage`, `dry_run`, `log_level`, `log_format` and
-  `health_port`.
+- New settings: `whitelist`, `min_reputation`, `max_reblogs_per_day`,
+  `comment_voting_percentage`, `dry_run`, `log_level`, `log_format` and `health_port`.
+- Comment placeholders: `{author}`, `{permlink}` and `{title}`.
 - Command line options `--config`, `--dry-run`, `--check`, `--version` and `--help`.
 - Dry-run mode, which logs the intended actions instead of broadcasting them.
-- HTTP health endpoint (`GET /health`) and a Docker `HEALTHCHECK`.
+- HTTP health endpoint (`GET /health`), Prometheus metrics (`GET /metrics`) and a Docker
+  `HEALTHCHECK`.
 - Graceful shutdown on `SIGINT` and `SIGTERM`.
 - `Dockerfile`, `docker-compose.yml` and a pm2 `ecosystem.config.js`.
-- GitHub Actions workflows: CI (lint, tests on Node.js 22, 24 and 26, dependency audit, Docker
-  build and smoke test), CodeQL analysis, and publishing release images to GHCR. Dependabot keeps
-  dependencies, actions and the base image up to date.
-- Documentation: a new README, guides in `docs/`, a contributing guide, a security policy, a code
-  of conduct and this changelog.
+- Documentation website (GitHub Pages) with a tutorial, the configuration reference and an
+  interactive configuration generator, in 25 languages, with light and dark themes. It shows the
+  version it was built from.
+- npm scripts: `check` (alias `ci`), `coverage`, `build`, `preview`, `test:watch`,
+  `docker:build`, `lint:fix` and `format:check`.
+- GitHub Actions workflows: CI (lint, site build, tests on Node.js 22, 24 and 26, dependency
+  audit, Docker build and smoke test), coverage reports on pull requests, CodeQL analysis,
+  deployment of the website, a dynamic JavaScript badge and publishing release images to GHCR.
+  Dependabot keeps dependencies, actions and the base image up to date.
+- Documentation: a new README with badges, guides in `docs/` (including a translation guide), a
+  contributing guide, a security policy, a support guide, a privacy policy, a code of conduct and
+  this changelog.
 
 ### Changed
 
@@ -49,7 +59,7 @@ files keep working, and so does `pm2 start reblogger.js`.
 - The example configuration is now the valid JSON file `config.example.json` (previously
   `config.js`), `config.json` is git-ignored, and the example RPC node list is refreshed: most
   nodes from 2018 are offline.
-- Node.js 22 or later is required.
+- Node.js 22.13 or later is required.
 
 ### Fixed
 

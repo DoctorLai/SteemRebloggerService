@@ -8,8 +8,9 @@ comment on every matching post.
 - [Keeping the posting key in a Docker secret](#keeping-the-posting-key-in-a-docker-secret)
 - [pm2](#pm2)
 - [systemd](#systemd)
-- [Health checks](#health-checks)
+- [Health checks and metrics](#health-checks-and-metrics)
 - [Logs](#logs)
+- [Documentation website](#documentation-website)
 - [Upgrading from version 1](#upgrading-from-version-1)
 - [Releasing](#releasing)
 
@@ -137,23 +138,28 @@ Put `REBLOGGER_POSTING_KEY=...` in `/etc/steem-reblogger.env` (readable only by 
 `systemctl daemon-reload && systemctl enable --now steem-reblogger` and follow the logs with
 `journalctl -u steem-reblogger -f`.
 
-## Health checks
+## Health checks and metrics
 
 With `health_port` set, the service answers `GET /health` (alias `/healthz`) with a JSON status
 document:
 
-| Field               | Meaning                                                                    |
-| ------------------- | -------------------------------------------------------------------------- |
-| `status`            | `ok`, `stalled` (no block processed recently) or `stopped`.                |
-| `healthy`           | `true` while running and a block was processed in the last 2 minutes.      |
-| `account`, `dryRun` | The configured account and whether dry-run mode is on.                     |
-| `rpcNode`           | The RPC node currently in use.                                             |
-| `startedAt`         | Start time (ISO 8601).                                                     |
-| `uptimeSeconds`     | Seconds since start.                                                       |
-| `lastBlock`         | Number and processing time of the last processed block.                    |
-| `pendingPosts`      | Matching posts that are still being processed.                             |
-| `pendingBroadcasts` | Transactions waiting for their turn (see `interval`).                      |
-| `stats`             | Counters: `blocks`, `matched`, `reblogs`, `votes`, `comments`, `failures`. |
+| Field               | Meaning                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `status`            | `ok`, `stalled` (no block processed recently) or `stopped`.                           |
+| `healthy`           | `true` while running and a block was processed in the last 2 minutes.                 |
+| `app`               | Name and version of the service, e.g. `steem-reblogger-service/2.0.0`.                |
+| `account`, `dryRun` | The configured account and whether dry-run mode is on.                                |
+| `rpcNode`           | The RPC node currently in use.                                                        |
+| `startedAt`         | Start time (ISO 8601).                                                                |
+| `uptimeSeconds`     | Seconds since start.                                                                  |
+| `lastBlock`         | Number and processing time of the last processed block.                               |
+| `pendingPosts`      | Matching posts that are still being processed.                                        |
+| `pendingBroadcasts` | Transactions waiting for their turn (see `interval`).                                 |
+| `reblogsLast24h`    | Reblogs in the last 24 hours (see `max_reblogs_per_day`).                             |
+| `stats`             | Counters: `blocks`, `matched`, `skipped`, `reblogs`, `votes`, `comments`, `failures`. |
+
+`matched` counts every new post that matches the rules. `skipped` counts the matching posts left
+out because of `max_reblogs_per_day`, `min_reputation` or an overload (100 posts in progress).
 
 The response code is `200` when healthy and `503` otherwise, so the endpoint can be used directly
 as a liveness probe. The Docker image's `HEALTHCHECK` runs `node src/healthcheck.js`, which
@@ -167,6 +173,21 @@ livenessProbe:
   initialDelaySeconds: 30
   periodSeconds: 30
 ```
+
+`GET /metrics` exposes the same information in the
+[Prometheus text format](https://prometheus.io/docs/instrumenting/exposition_formats/), for
+example `steem_reblogger_up`, `steem_reblogger_last_block_number`, `steem_reblogger_reblogs_total`
+and `steem_reblogger_failures_total`. It always answers `200`, even when the service is unhealthy.
+A scrape configuration:
+
+```yaml
+scrape_configs:
+  - job_name: steem-reblogger
+    static_configs:
+      - targets: ['steem-reblogger:8080']
+```
+
+A useful alert is `steem_reblogger_up == 0` for a few minutes.
 
 ## Logs
 
@@ -184,11 +205,23 @@ aggregation, and `log_level` to `debug` when troubleshooting. Typical output:
 The Compose file rotates logs (three files of 10 MB). With pm2, consider
 [pm2-logrotate](https://github.com/keymetrics/pm2-logrotate).
 
+## Documentation website
+
+The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is built from
+[`site/`](../site) by `npm run build` and published by the
+[Deploy documentation](../.github/workflows/deploy.yaml) workflow on every push to `main`.
+To enable it once, set **Settings → Pages → Build and deployment → Source** to
+**GitHub Actions**. Forks can publish their own copy the same way.
+
+The [Badges](../.github/workflows/badges.yml) workflow keeps the data of the dynamic JavaScript
+badge in the `badges` branch, because `main` is protected. It needs no setup: the branch is
+created on its first run.
+
 ## Upgrading from version 1
 
 Version 2 is a drop-in replacement for the original `reblogger.js`:
 
-1. `git pull`, then `npm ci --omit=dev` (Node.js 22 or later is required).
+1. `git pull`, then `npm ci --omit=dev` (Node.js 22.13 or later is required).
 2. Keep your `config.json`: all existing settings are still supported. Optionally move the posting
    key into `REBLOGGER_POSTING_KEY`, and remove dead RPC nodes. Most nodes from the old example
    configuration are offline, so compare with [config.example.json](../config.example.json).

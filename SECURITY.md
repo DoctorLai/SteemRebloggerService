@@ -32,3 +32,17 @@ configuration as a secret:
 
 The service never logs the posting key, and `--check` prints it redacted. The Docker image runs
 as an unprivileged user and its build context excludes local configuration files.
+
+## Monitoring endpoints
+
+`GET /health` and `GET /metrics` are read-only and never expose the posting key, but they reveal
+the account name, the RPC node and the bot's activity. They listen on all interfaces of the
+container or host, so publish `health_port` only to trusted networks, for example with
+`127.0.0.1:8080:8080` in Docker Compose (see the commented example in `docker-compose.yml`).
+
+## Documentation website
+
+The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is a static page
+without cookies, analytics or third-party resources. Its configuration generator runs entirely in
+the browser, never asks for the posting key and sends nothing over the network. See
+[PRIVACY.md](PRIVACY.md) for details.

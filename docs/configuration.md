@@ -34,6 +34,9 @@ validate the configuration and print the effective settings with the posting key
 | `tags`                      | `REBLOGGER_TAGS`                      | list of tags     | _required_                    |
 | `blacklist`                 | `REBLOGGER_BLACKLIST`                 | list of accounts | `[]`                          |
 | `blacklist_tags`            | `REBLOGGER_BLACKLIST_TAGS`            | list of tags     | `[]`                          |
+| `whitelist`                 | `REBLOGGER_WHITELIST`                 | list of accounts | `[]`                          |
+| `min_reputation`            | `REBLOGGER_MIN_REPUTATION`            | integer 0-100    | `0`                           |
+| `max_reblogs_per_day`       | `REBLOGGER_MAX_REBLOGS_PER_DAY`       | integer 0-10000  | `0`                           |
 | `voting_percentage`         | `REBLOGGER_VOTING_PERCENTAGE`         | weight           | `0`                           |
 | `comment`                   | `REBLOGGER_COMMENT`                   | string           | `""`                          |
 | `comment_blacklist`         | `REBLOGGER_COMMENT_BLACKLIST`         | list of accounts | `[]`                          |
@@ -73,6 +76,28 @@ compared case-insensitively, and a leading `#` is ignored.
 Posts written by an account in `blacklist`, or carrying a tag in `blacklist_tags`, are never
 reblogged. Skipped posts are logged at `info` level.
 
+### `whitelist`
+
+When the list is not empty, only posts written by these accounts are reblogged, which suits
+community or team accounts. The other rules still apply: a whitelisted author's post must carry a
+matching tag, and the blacklists win over the whitelist. Posts by other authors are skipped
+silently (they are visible at `debug` level).
+
+### `min_reputation`
+
+The minimum reputation score of an author, as displayed by Steemit (new accounts start at 25),
+for example `30`. Before reblogging a matching post, the bot looks up the author's reputation;
+posts by authors below the threshold are skipped and logged. If the lookup fails, the post is
+skipped too: missing a post is better than reblogging spam. `0` (the default) disables the
+check.
+
+### `max_reblogs_per_day`
+
+The maximum number of posts reblogged in any rolling 24-hour window, which keeps your followers'
+feeds readable and saves resource credits. Posts that are waiting to be reblogged count towards
+the limit, so it is never exceeded. When the limit is reached, further matching posts are skipped
+and logged. `0` (the default) means unlimited.
+
 ### `voting_percentage`
 
 The weight of the upvote cast on each reblogged post, in basis points: `10000` is 100% and
@@ -85,6 +110,16 @@ When `comment` is a non-empty string, the bot replies to every post it reblogs w
 (Markdown is supported), except for posts by authors in `comment_blacklist`. It then upvotes its
 own comment with `comment_voting_percentage` (default `500`, i.e. 5%; `0` disables the upvote).
 The bot never comments on its own posts or on replies.
+
+The comment can contain these placeholders, which are replaced for each post:
+
+| Placeholder  | Replaced with                          |
+| ------------ | -------------------------------------- |
+| `{author}`   | the author's account name, without `@` |
+| `{permlink}` | the post's permlink                    |
+| `{title}`    | the post's title                       |
+
+For example: `"Thanks @{author}! Your post \"{title}\" was resteemed by @ilovecoding."`
 
 ### `interval`
 
@@ -120,16 +155,18 @@ for example `[dry-run] Would reblog @alice/hello-world`. Use it to try out a con
 ### `log_level` and `log_format`
 
 `log_level` is one of `error`, `warn`, `info` (default) or `debug`. At `debug` level the service
-also logs every processed block and the stack traces of errors.
+also logs every processed block, why each new post (but not each reply) was ignored, and the stack
+traces of errors.
 
 `log_format` is `text` (default, human readable) or `json` (one JSON object per line, for log
 aggregation). Errors and warnings go to stderr, everything else to stdout.
 
 ### `health_port`
 
-When set to a port number, the service serves its status at `GET /health` (alias `/healthz`) on
-that port; see [Health checks](deployment.md#health-checks). `0` (the default) disables the
-endpoint. The Docker image sets `REBLOGGER_HEALTH_PORT=8080`.
+When set to a port number, the service serves its status at `GET /health` (alias `/healthz`)
+and Prometheus metrics at `GET /metrics` on that port; see
+[Health checks and metrics](deployment.md#health-checks-and-metrics). `0` (the default) disables
+the endpoints. The Docker image sets `REBLOGGER_HEALTH_PORT=8080`.
 
 ## Value formats
 
@@ -163,7 +200,8 @@ A minimal configuration file, with the key provided through `REBLOGGER_POSTING_K
 }
 ```
 
-A configuration that votes 5%, comments, and skips some authors and tags:
+A configuration that votes 5%, comments, skips some authors and tags, ignores low-reputation
+authors and reblogs at most 20 posts a day:
 
 ```json
 {
@@ -171,12 +209,17 @@ A configuration that votes 5%, comments, and skips some authors and tags:
   "tags": ["ilovecoding", "programming", "coding"],
   "blacklist": ["spammer"],
   "blacklist_tags": ["test", "nsfw"],
+  "min_reputation": 30,
+  "max_reblogs_per_day": 20,
   "voting_percentage": 500,
-  "comment": "Resteemed by @ilovecoding. Keep coding!",
+  "comment": "Thanks @{author}! Resteemed by @ilovecoding. Keep coding!",
   "comment_blacklist": ["grumpy"],
   "rpc_nodes": ["https://api.steemit.com", "https://api.justyy.com"]
 }
 ```
+
+The [configuration generator](https://doctorlai.github.io/SteemRebloggerService/#generator) on the
+documentation website creates such a file interactively.
 
 The same service configured through environment variables only:
 

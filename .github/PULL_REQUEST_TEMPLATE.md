@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `npm run validate` passes (lint, formatting and tests with coverage)
+- [ ] `npm run check` passes (lint, formatting, tests with coverage and the website build)
 - [ ] Tests cover the new or changed behaviour
 - [ ] Documentation (`README.md`, `docs/`) is updated where needed
 - [ ] `CHANGELOG.md` has an entry under "Unreleased" for user-facing changes
