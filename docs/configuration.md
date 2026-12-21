@@ -96,7 +96,8 @@ check.
 The maximum number of posts reblogged in any rolling 24-hour window, which keeps your followers'
 feeds readable and saves resource credits. Posts that are waiting to be reblogged count towards
 the limit, so it is never exceeded. When the limit is reached, further matching posts are skipped
-and logged. `0` (the default) means unlimited.
+and logged. The count is kept in memory: after a restart, the bot counts from zero again. `0`
+(the default) means unlimited.
 
 ### `voting_percentage`
 
@@ -121,6 +122,10 @@ The comment can contain these placeholders, which are replaced for each post:
 
 For example: `"Thanks @{author}! Your post \"{title}\" was resteemed by @ilovecoding."`
 
+Authors choose their titles freely, so `{title}` can bring their links, images or `@` mentions into
+the bot's comment. Use it only if you trust the authors you reblog, for example with a
+[`whitelist`](#whitelist).
+
 ### `interval`
 
 The minimum number of seconds between two broadcast transactions (decimals are allowed). All
@@ -129,8 +134,8 @@ transactions are sent one at a time, which avoids errors such as "You may only c
 
 ### `rpc_nodes`
 
-The HTTP(S) RPC endpoints to use. The first node is used until a request fails, then the service
-moves on to the next one (round robin). For example:
+The HTTP(S) RPC endpoints to use. If a block-stream request fails or the stream makes no progress
+for 60 seconds, the service moves to the next node (round robin). For example:
 
 ```json
 "rpc_nodes": [
@@ -221,7 +226,7 @@ authors and reblogs at most 20 posts a day:
 The [configuration generator](https://doctorlai.github.io/SteemRebloggerService/#generator) on the
 documentation website creates such a file interactively.
 
-The same service configured through environment variables only:
+A simpler configuration using only environment variables:
 
 ```bash
 export REBLOGGER_ACCOUNT=ilovecoding

@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The block stream now switches RPC nodes after 60 seconds without a new block.
+- The monitoring server returns HTTP 400 for malformed request targets instead of crashing.
+- The configuration generator drops empty tags and hides the JSON preview while a field is invalid.
+- A slow translation download no longer overrides a more recent language choice.
+
 ## [2.0.0] - 2026-12-21
 
 A complete refactor into a tested, documented and containerised service, with a multilingual
@@ -88,6 +95,6 @@ documentation website. Existing `config.json` files keep working, and so does
 The original single-file `reblogger.js`: reblogs posts by tag, with blacklisted authors and tags,
 automatic voting and an optional comment.
 
-[Unreleased]: https://github.com/DoctorLai/SteemRebloggerService/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/DoctorLai/SteemRebloggerService/releases/tag/v2.0.0
+[Unreleased]: https://github.com/DoctorLai/SteemRebloggerService/compare/e9902a3...HEAD
+[2.0.0]: https://github.com/DoctorLai/SteemRebloggerService/tree/e9902a3
 [1.0.0]: https://github.com/DoctorLai/SteemRebloggerService/tree/8fce7a6

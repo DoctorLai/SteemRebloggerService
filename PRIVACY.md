@@ -37,11 +37,11 @@ hosted on GitHub Pages.
   cookies to show ads based on your visits to this and other websites. You can turn off
   personalised ads in [My Ad Center](https://myadcenter.google.com/). See also
   [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
-- **Local preferences only.** Your language and theme choices are kept in your browser's
-  `localStorage`, under keys prefixed with `steem-reblogger-service.`. They never leave your
-  device; clear them through your browser settings.
-- **Configuration generator.** The generator runs entirely in your browser: nothing you type is
-  sent anywhere. It never asks for your posting key.
+- **Preferences.** The site saves your language and theme in `localStorage` under keys prefixed
+  with `steem-reblogger-service.`. You can clear them in your browser settings. The language
+  code also appears in translation requests and in the page URL when you choose a language.
+- **Configuration generator.** The generator creates `config.json` in your browser without
+  submitting the form. It never asks for your posting key.
 - **Hosting.** GitHub serves the website and may log technical data such as IP addresses, as
   described in the
   [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).

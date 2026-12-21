@@ -47,7 +47,7 @@ npm run build && npm run preview   # http://127.0.0.1:8000/
 | `npm run format`        | Format every file with Prettier (`npm run format:check` only checks).      |
 | `npm run build`         | Validate the translations and build the documentation site into `dist/`.   |
 | `npm run preview`       | Serve `dist/` at http://127.0.0.1:8000/ (set `PORT` to change the port).   |
-| `npm run check`         | Everything CI checks: lint, format check, coverage and build. Alias: `ci`. |
+| `npm run check`         | Run lint, format check, coverage and the site build (alias: `npm run ci`). |
 | `npm run docker:build`  | Build the Docker image.                                                    |
 | `npm run check-config`  | Validate `config.json` and print the effective settings.                   |
 | `npm run start:dry-run` | Run the bot without broadcasting anything.                                 |

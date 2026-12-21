@@ -182,11 +182,17 @@ docker compose logs -f</code></pre>
               <ol class="tutorial">
                 <li>
                   <p data-i18n="quickStart.node.step1"></p>
-                  <pre><code>npm ci --omit=dev</code></pre>
+                  <pre><code>git clone https://github.com/DoctorLai/SteemRebloggerService.git
+cd SteemRebloggerService
+npm ci --omit=dev</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.docker.step2"></p>
+                  <pre><code>cp config.example.json config.json</code></pre>
                 </li>
                 <li>
                   <p data-i18n="quickStart.node.step2"></p>
-                  <pre><code>npm run check-config</code></pre>
+                  <pre><code>npm run check-config -- --dry-run</code></pre>
                 </li>
                 <li>
                   <p data-i18n="quickStart.node.step3"></p>
@@ -194,7 +200,10 @@ docker compose logs -f</code></pre>
                 </li>
                 <li>
                   <p data-i18n="quickStart.node.step4"></p>
-                  <pre><code>npm start
+                  <pre><code># Bash
+read -rs -p 'REBLOGGER_POSTING_KEY: ' REBLOGGER_POSTING_KEY
+export REBLOGGER_POSTING_KEY
+npm start
 # or: pm2 start ecosystem.config.js</code></pre>
                 </li>
               </ol>
