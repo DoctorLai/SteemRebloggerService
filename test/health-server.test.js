@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { execFile } = require('node:child_process');
+const http = require('node:http');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const { closeServer, createHealthServer, listen } = require('../src/health-server');
@@ -64,6 +65,20 @@ describe('health server', () => {
   it('responds 404 to unknown paths', async () => {
     const response = await fetch(`${baseUrl}/status`);
     assert.equal(response.status, 404);
+  });
+
+  it('responds 400 to malformed request targets instead of crashing', async () => {
+    const statusCode = await new Promise((resolve, reject) => {
+      http
+        .get({ host: '127.0.0.1', port: server.address().port, path: '//' }, (response) => {
+          response.resume();
+          resolve(response.statusCode);
+        })
+        .on('error', reject);
+    });
+    assert.equal(statusCode, 400);
+    status = { healthy: true };
+    assert.equal((await fetch(`${baseUrl}/health`)).status, 200);
   });
 
   it('responds 500 when the status cannot be computed', async () => {

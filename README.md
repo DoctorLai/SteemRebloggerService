@@ -238,9 +238,11 @@ seconds for posts that are being processed. A second signal exits immediately.
 
 The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) is a static page
 in [`site/`](site), translated into 25 languages (including Simplified and Traditional Chinese),
-with a light and a dark theme and a client-side configuration generator. The page stores only
-your language and theme, under keys prefixed with `steem-reblogger-service.`, and shows the
-version it was built from (for example `Version: 2026-12-21 (abc1234)`).
+with a light and a dark theme and a client-side configuration generator. The page keeps your
+language and theme in `localStorage`, under keys prefixed with `steem-reblogger-service.`, loads
+Google Analytics and Google AdSense as configured in [`site/site.config.json`](site/site.config.json)
+(see [PRIVACY.md](PRIVACY.md)), and shows the version it was built from (for example
+`Version: 2026-12-21 (abc1234)`).
 
 ```bash
 npm run build     # validate the translations and build the site into dist/

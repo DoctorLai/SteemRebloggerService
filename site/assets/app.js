@@ -84,7 +84,10 @@
     renderGeneratorErrors();
   }
 
+  let languageRequest = 0;
+
   async function setLanguage(code, { remember }) {
+    const request = ++languageRequest;
     let catalog;
     let fallback;
     try {
@@ -94,8 +97,13 @@
       ]);
     } catch {
       // Offline or missing file: keep the current (pre-rendered) texts.
-      languageSelect.value = root.lang;
+      if (request === languageRequest) {
+        languageSelect.value = root.lang;
+      }
       return;
+    }
+    if (request !== languageRequest) {
+      return; // Another language was chosen while this one was loading.
     }
     translate = i18n.createTranslator(catalog, fallback);
     root.lang = code;
@@ -150,15 +158,17 @@
   function readForm() {
     const data = new FormData(form);
     const text = (name) => String(data.get(name) ?? '');
+    // Browsers report unparsable input in a number field as '', which would mean 0.
+    const number = (name) => (form.elements[name].validity.badInput ? 'NaN' : text(name));
     return {
       account: text('account'),
       tags: text('tags'),
       blacklistTags: text('blacklistTags'),
       blacklist: text('blacklist'),
       whitelist: text('whitelist'),
-      votePercent: text('votePercent'),
-      minReputation: text('minReputation'),
-      maxReblogsPerDay: text('maxReblogsPerDay'),
+      votePercent: number('votePercent'),
+      minReputation: number('minReputation'),
+      maxReblogsPerDay: number('maxReblogsPerDay'),
       comment: text('comment'),
       dryRun: data.get('dryRun') === 'on',
     };

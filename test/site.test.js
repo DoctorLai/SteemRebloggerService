@@ -192,6 +192,18 @@ describe('configuration generator', () => {
     assert.equal(config.max_reblogs_per_day, 0);
   });
 
+  it('ignores tags that are empty once normalised, like the service', () => {
+    const { config, errors } = builder.buildConfig({
+      ...FORM,
+      tags: '# coding',
+      blacklistTags: '# nsfw',
+    });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(config.tags, ['coding']);
+    assert.deepEqual(config.blacklist_tags, ['nsfw']);
+    assert.deepEqual(builder.buildConfig({ ...FORM, tags: '#' }).errors, ['tags']);
+  });
+
   it('reports every invalid field', () => {
     const { errors } = builder.buildConfig({
       account: 'ab',

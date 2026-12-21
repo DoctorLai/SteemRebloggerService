@@ -44,6 +44,8 @@ operation to the service.
 - It starts at the head block when the service starts, so historical posts are not reblogged.
 - When an RPC request fails, the error is reported, the client fails over to the next RPC node
   and the request is retried after an exponential backoff: 1 s, 2 s, 4 s, and so on, up to 30 s.
+- A node that answers but provides no new block for 60 seconds, because it is stuck or behind the
+  blocks already processed, is treated the same way, so the client fails over.
 - After a failure or a restart of polling, streaming resumes from the first block that has not
   been processed, so no block is skipped. If a node does not have a block yet, it is fetched
   again on the next poll.
@@ -81,7 +83,8 @@ last 10,000 posts it handled and ignores repeats, so edits are not reblogged twi
 
 Two more checks apply to matching posts. When `max_reblogs_per_day` is set, the post is skipped if
 the reblogs of the last 24 hours plus the accepted posts that have not been reblogged yet have
-reached the limit. Counting those posts guarantees that the limit is never exceeded; a post stops
+reached the limit. Counting those posts guarantees that the limit is never exceeded while the
+process runs (the count is kept in memory, so a restart starts a new one); a post stops
 counting as pending in the same step that records its reblog, or as soon as it is rejected, so it
 is never counted twice. When `min_reputation` is set,
 the author's account is fetched (`get_accounts`) and its raw reputation converted with the same

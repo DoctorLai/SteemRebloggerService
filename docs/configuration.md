@@ -96,7 +96,8 @@ check.
 The maximum number of posts reblogged in any rolling 24-hour window, which keeps your followers'
 feeds readable and saves resource credits. Posts that are waiting to be reblogged count towards
 the limit, so it is never exceeded. When the limit is reached, further matching posts are skipped
-and logged. `0` (the default) means unlimited.
+and logged. The count is kept in memory: after a restart, the bot counts from zero again. `0`
+(the default) means unlimited.
 
 ### `voting_percentage`
 
@@ -120,6 +121,10 @@ The comment can contain these placeholders, which are replaced for each post:
 | `{title}`    | the post's title                       |
 
 For example: `"Thanks @{author}! Your post \"{title}\" was resteemed by @ilovecoding."`
+
+Authors choose their titles freely, so `{title}` can bring their links, images or `@` mentions into
+the bot's comment. Use it only if you trust the authors you reblog, for example with a
+[`whitelist`](#whitelist).
 
 ### `interval`
 

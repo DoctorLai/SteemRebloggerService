@@ -23,7 +23,14 @@ const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
  */
 function createHealthServer({ getStatus, logger = silentLogger }) {
   return http.createServer((req, res) => {
-    const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+    let pathname;
+    try {
+      // Throws for request targets such as `//`, which must not crash the bot.
+      ({ pathname } = new URL(req.url ?? '/', 'http://localhost'));
+    } catch {
+      sendJson(res, 400, { error: 'Bad Request' });
+      return;
+    }
     const isHealth = HEALTH_PATHS.has(pathname);
     if (!isHealth && pathname !== METRICS_PATH) {
       sendJson(res, 404, { error: 'Not Found' });

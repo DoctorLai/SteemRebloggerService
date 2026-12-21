@@ -8,6 +8,8 @@ const DEFAULT_POLL_INTERVAL_MS = 3_000;
 const DEFAULT_MIN_RETRY_DELAY_MS = 1_000;
 const DEFAULT_MAX_RETRY_DELAY_MS = 30_000;
 const DEFAULT_STOP_TIMEOUT_MS = 1_000;
+/** Twenty blocks: longer than any normal gap, shorter than the 2-minute health threshold. */
+const DEFAULT_STALL_TIMEOUT_MS = 60_000;
 
 /**
  * Streams the operations of every new block, in order.
@@ -16,6 +18,9 @@ const DEFAULT_STOP_TIMEOUT_MS = 1_000;
  * RPC error, this stream keeps running: failed requests are reported through
  * `onError` and retried with exponential backoff, and streaming resumes from
  * the first block that has not been processed yet, so no block is skipped.
+ * A node that answers without ever providing a new block (it is stuck, or
+ * behind the blocks already processed) is reported the same way after
+ * `stallTimeoutMs`, so that the caller can fail over.
  */
 class BlockStream {
   #client;
@@ -27,7 +32,10 @@ class BlockStream {
   #minRetryDelayMs;
   #maxRetryDelayMs;
   #stopTimeoutMs;
+  #stallTimeoutMs;
   #sleep;
+  #now;
+  #lastProgressAt = 0;
   #nextBlock;
   #running = false;
   #abortController = null;
@@ -47,7 +55,9 @@ class BlockStream {
    * @param {number} [options.minRetryDelayMs]
    * @param {number} [options.maxRetryDelayMs]
    * @param {number} [options.stopTimeoutMs] how long {@link BlockStream#stop} waits for a pending request.
+   * @param {number} [options.stallTimeoutMs] how long without a new block before an error is reported.
    * @param {(ms: number, options: { signal: AbortSignal }) => Promise<void>} [options.sleep]
+   * @param {() => number} [options.now] clock in milliseconds.
    */
   constructor({
     client,
@@ -60,7 +70,9 @@ class BlockStream {
     minRetryDelayMs = DEFAULT_MIN_RETRY_DELAY_MS,
     maxRetryDelayMs = DEFAULT_MAX_RETRY_DELAY_MS,
     stopTimeoutMs = DEFAULT_STOP_TIMEOUT_MS,
+    stallTimeoutMs = DEFAULT_STALL_TIMEOUT_MS,
     sleep = delay,
+    now = Date.now,
   }) {
     if (typeof onOperation !== 'function') {
       throw new TypeError('onOperation must be a function');
@@ -75,7 +87,9 @@ class BlockStream {
     this.#minRetryDelayMs = minRetryDelayMs;
     this.#maxRetryDelayMs = maxRetryDelayMs;
     this.#stopTimeoutMs = stopTimeoutMs;
+    this.#stallTimeoutMs = stallTimeoutMs;
     this.#sleep = sleep;
+    this.#now = now;
   }
 
   get running() {
@@ -92,6 +106,7 @@ class BlockStream {
       return;
     }
     this.#running = true;
+    this.#lastProgressAt = this.#now();
     this.#abortController = new AbortController();
     this.#loop = this.#run(this.#abortController.signal);
   }
@@ -117,6 +132,7 @@ class BlockStream {
       let waitMs = this.#pollIntervalMs;
       try {
         await this.#catchUp(signal);
+        this.#checkProgress();
         attempt = 0;
       } catch (err) {
         if (signal.aborted) {
@@ -153,6 +169,16 @@ class BlockStream {
       }
       this.#processBlock(blockNum, block);
       this.#nextBlock = blockNum + 1;
+      this.#lastProgressAt = this.#now();
+    }
+  }
+
+  #checkProgress() {
+    const now = this.#now();
+    if (now - this.#lastProgressAt >= this.#stallTimeoutMs) {
+      // Give the next node a full period to deliver a block.
+      this.#lastProgressAt = now;
+      throw new Error(`No new block for ${Math.round(this.#stallTimeoutMs / 1000)} seconds`);
     }
   }
 

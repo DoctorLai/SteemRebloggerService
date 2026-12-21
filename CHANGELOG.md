@@ -66,7 +66,8 @@ documentation website. Existing `config.json` files keep working, and so does
 
 - The bot stopped listening after the first RPC error: steem-js ends `streamOperations()` on
   error, and the failover never restarted it. The stream now retries with exponential backoff,
-  fails over to the next RPC node and resumes from the last processed block without gaps.
+  fails over to the next RPC node, also when a node stops providing new blocks, and resumes from
+  the last processed block without gaps.
 - Posts with malformed `json_metadata` (invalid JSON or tags that are not a list) could crash the
   process.
 - A missing `comment_blacklist` setting crashed the bot when a comment was configured.

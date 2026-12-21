@@ -45,6 +45,15 @@
     return tag.replace(/^#/, '').toLowerCase();
   }
 
+  // Like the service, ignores entries that are empty once normalised, such as `#`.
+  function tagList(value) {
+    return unique(
+      splitList(value)
+        .map(normalizeTag)
+        .filter((tag) => tag !== ''),
+    );
+  }
+
   /** Same rules as the service (see isValidAccountName in src/config.js). */
   function isValidAccountName(name) {
     return (
@@ -83,7 +92,7 @@
     if (!isValidAccountName(account)) {
       fail('account');
     }
-    const tags = unique(splitList(form.tags).map(normalizeTag));
+    const tags = tagList(form.tags);
     if (tags.length === 0) {
       fail('tags');
     }
@@ -116,7 +125,7 @@
     const config = {
       account,
       tags,
-      blacklist_tags: unique(splitList(form.blacklistTags).map(normalizeTag)),
+      blacklist_tags: tagList(form.blacklistTags),
       blacklist,
       whitelist,
       min_reputation: minReputation ?? 0,

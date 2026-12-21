@@ -131,6 +131,33 @@ describe('BlockStream', () => {
     assert.deepEqual(seen, [[101, 'vote']]);
   });
 
+  it('reports a node that stops providing new blocks, so that the caller can fail over', async () => {
+    let now = 0;
+    const client = new FakeSteemClient({ head: 100 });
+    const { stream, errors, sleeps } = createStream(client, {
+      now: () => now,
+      stallTimeoutMs: 60_000,
+    });
+
+    stream.start();
+    await waitFor(() => stream.nextBlock === 101);
+    client.head = 90; // the node falls behind the blocks already processed
+    now = 59_999;
+    const polls = sleeps.length;
+    await waitFor(() => sleeps.length > polls + 2);
+    assert.deepEqual(errors, []);
+
+    now = 60_000;
+    await waitFor(() => errors.length === 1);
+    assert.equal(errors[0].message, 'No new block for 60 seconds');
+    assert.equal(errors[0].attempt, 1);
+
+    client.head = 101; // the next node is up to date
+    await waitFor(() => stream.nextBlock === 102);
+    await stream.stop();
+    assert.equal(errors.length, 1);
+  });
+
   it('reports invalid dynamic global properties as an error', async () => {
     const client = new FakeSteemClient();
     client.getDynamicGlobalProperties = async () => ({});
