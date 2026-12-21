@@ -1,7 +1,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
 const { BlockStream } = require('../src/block-stream');
 const { FakeSteemClient, createRecordingLogger, waitFor } = require('./helpers');
 

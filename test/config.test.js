@@ -4,7 +4,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { after, before, describe, it } = require('node:test');
 const {
   ConfigError,
   DEFAULT_RPC_NODES,
@@ -225,11 +224,11 @@ describe('isValidAccountName', () => {
 describe('loadConfig', () => {
   let dir;
 
-  before(() => {
+  beforeAll(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reblogger-config-'));
   });
 
-  after(() => {
+  afterAll(() => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 

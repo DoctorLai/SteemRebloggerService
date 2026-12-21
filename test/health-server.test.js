@@ -3,7 +3,6 @@
 const assert = require('node:assert/strict');
 const { execFile } = require('node:child_process');
 const path = require('node:path');
-const { after, before, describe, it } = require('node:test');
 const { promisify } = require('node:util');
 const { closeServer, createHealthServer, listen } = require('../src/health-server');
 const { probe } = require('../src/healthcheck');
@@ -17,7 +16,7 @@ describe('health server', () => {
   let baseUrl;
   let status;
 
-  before(async () => {
+  beforeAll(async () => {
     server = createHealthServer({
       logger,
       getStatus: () => {
@@ -31,7 +30,7 @@ describe('health server', () => {
     baseUrl = `http://127.0.0.1:${server.address().port}`;
   });
 
-  after(() => closeServer(server));
+  afterAll(() => closeServer(server));
 
   it('responds 200 with the status when healthy', async () => {
     status = { healthy: true, status: 'ok', lastBlock: { number: 100 } };
@@ -85,13 +84,13 @@ describe('healthcheck probe', () => {
   let healthy = true;
   let env;
 
-  before(async () => {
+  beforeAll(async () => {
     server = createHealthServer({ getStatus: () => ({ healthy }) });
     await listen(server, 0, '127.0.0.1');
     env = { REBLOGGER_HEALTH_PORT: String(server.address().port) };
   });
 
-  after(() => closeServer(server));
+  afterAll(() => closeServer(server));
 
   it('returns 0 when the service is healthy and 1 otherwise', async () => {
     healthy = true;

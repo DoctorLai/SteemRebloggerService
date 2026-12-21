@@ -1,7 +1,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
 const { Throttle } = require('../src/throttle');
 
 /** A fake clock whose sleep() advances time instantly and records each wait. */

@@ -7,7 +7,6 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { after, before, describe, it } = require('node:test');
 const { promisify } = require('node:util');
 const pkg = require('../package.json');
 const { USAGE, main, parseCliArgs } = require('../src/cli');
@@ -51,11 +50,11 @@ describe('parseCliArgs', () => {
 describe('main', () => {
   let dir;
 
-  before(() => {
+  beforeAll(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reblogger-cli-'));
   });
 
-  after(() => {
+  afterAll(() => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 

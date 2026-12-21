@@ -3,6 +3,12 @@
 const js = require('@eslint/js');
 const globals = require('globals');
 
+const VITEST_GLOBALS = Object.fromEntries(
+  ['describe', 'it', 'beforeAll', 'afterAll', 'beforeEach', 'afterEach', 'expect', 'vi'].map(
+    (name) => [name, 'readonly'],
+  ),
+);
+
 module.exports = [
   {
     ignores: ['coverage/', 'node_modules/'],
@@ -34,6 +40,12 @@ module.exports = [
       'prefer-const': 'error',
       'prefer-template': 'error',
       strict: ['error', 'global'],
+    },
+  },
+  {
+    files: ['test/**/*.js'],
+    languageOptions: {
+      globals: VITEST_GLOBALS,
     },
   },
 ];
