@@ -11,7 +11,7 @@ const VITEST_GLOBALS = Object.fromEntries(
 
 module.exports = [
   {
-    ignores: ['coverage/', 'node_modules/'],
+    ignores: ['coverage/', 'dist/', 'node_modules/'],
   },
   js.configs.recommended,
   {
@@ -40,6 +40,18 @@ module.exports = [
       'prefer-const': 'error',
       'prefer-template': 'error',
       strict: ['error', 'global'],
+    },
+  },
+  {
+    // Browser scripts of the documentation site. The pure modules also export
+    // themselves through `module.exports` so that the tests can load them.
+    files: ['site/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+        module: 'readonly',
+      },
     },
   },
   {

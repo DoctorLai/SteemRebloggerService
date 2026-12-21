@@ -12,7 +12,7 @@
     "resteem",
     "curation"
   ],
-  "homepage": "https://github.com/DoctorLai/SteemRebloggerService#readme",
+  "homepage": "https://doctorlai.github.io/SteemRebloggerService/",
   "bugs": {
     "url": "https://github.com/DoctorLai/SteemRebloggerService/issues"
   },
@@ -37,8 +37,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "build": "node scripts/build-site.js",
+    "preview": "node scripts/preview-site.js",
     "docker:build": "docker build -t steem-reblogger-service .",
-    "check": "npm run lint && npm run format:check && npm run coverage",
+    "check": "npm run lint && npm run format:check && npm run coverage && npm run build",
     "ci": "npm run check"
   },
   "dependencies": {
