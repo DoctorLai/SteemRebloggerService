@@ -1,0 +1,27 @@
+{
+  "account": "ilovecoding",
+  "posting_key": "",
+  "rpc_nodes": [
+    "https://api.steemit.com",
+    "https://api.justyy.com",
+    "https://api.steemyy.com",
+    "https://api.moecki.online",
+    "https://api.steememory.com",
+    "https://api.steem.fans",
+    "https://cn.steems.top",
+    "https://api.campingclub.me",
+    "https://steemapi.boylikegirl.club"
+  ],
+  "tags": ["ilovecoding", "programming", "coding"],
+  "blacklist": [],
+  "blacklist_tags": ["test"],
+  "voting_percentage": 500,
+  "comment": "",
+  "comment_blacklist": [],
+  "comment_voting_percentage": 500,
+  "interval": 3,
+  "dry_run": false,
+  "log_level": "info",
+  "log_format": "text",
+  "health_port": 0
+}
