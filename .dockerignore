@@ -1,0 +1,6 @@
+# Allow-list: only what the image needs is sent to the build context, so
+# local secrets (config.json, .env) can never end up in an image layer.
+*
+!package.json
+!package-lock.json
+!src/
