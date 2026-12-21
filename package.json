@@ -1,0 +1,58 @@
+{
+  "name": "steem-reblogger-service",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A Steem bot that automatically reblogs (resteems), upvotes and comments on posts matching configurable tags.",
+  "keywords": [
+    "steem",
+    "steemit",
+    "blockchain",
+    "bot",
+    "reblog",
+    "resteem",
+    "curation"
+  ],
+  "homepage": "https://github.com/DoctorLai/SteemRebloggerService#readme",
+  "bugs": {
+    "url": "https://github.com/DoctorLai/SteemRebloggerService/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DoctorLai/SteemRebloggerService.git"
+  },
+  "license": "MIT",
+  "author": "@justyy (https://steemit.com/@justyy)",
+  "type": "commonjs",
+  "bin": {
+    "steem-reblogger": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "start:dry-run": "node src/cli.js --dry-run",
+    "check-config": "node src/cli.js --check",
+    "test": "node --test \"test/**/*.test.js\"",
+    "pretest:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/**/*.test.js\"",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate": "npm run lint && npm run format:check && npm run test:coverage"
+  },
+  "dependencies": {
+    "steem": "^0.7.11"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  },
+  "overrides": {
+    "cross-fetch": "^4.1.0",
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Test coverage
+coverage/
+
+# Local configuration and secrets - never commit your posting key
+config.json
+.env
+secrets/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
