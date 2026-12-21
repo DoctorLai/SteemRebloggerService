@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   lint:
-    name: Lint
+    name: Lint and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +31,8 @@ jobs:
         run: npm run lint
       - name: Prettier
         run: npm run format:check
+      - name: Build the documentation site
+        run: npm run build
 
   test:
     name: Test (Node.js ${{ matrix.node-version }})
