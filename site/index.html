@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="meta.title"></title>
+    <meta name="description" data-i18n-content="meta.description" content="" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#1a5099" />
+    <meta name="version" content="%%VERSION%%" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <!-- %%ANALYTICS%% -->
+    <!-- %%ADSENSE%% -->
+    <script id="i18n-fallback" type="application/json">
+      %%DEFAULT_MESSAGES%%
+    </script>
+    <script>
+      // Applies the saved (or system) theme before the first paint.
+      (function () {
+        try {
+          var saved = localStorage.getItem('steem-reblogger-service.theme');
+          var dark = saved
+            ? saved === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        } catch (e) {
+          // Storage may be unavailable; keep the light theme.
+        }
+      })();
+    </script>
+    <script src="assets/i18n.js" defer></script>
+    <script src="assets/config-builder.js" defer></script>
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img src="favicon.svg" alt="" width="28" height="28" />
+          <span>Steem Reblogger</span>
+        </a>
+        <nav class="site-nav" data-i18n-aria-label="nav.label" aria-label="">
+          <a href="#features" data-i18n="nav.features"></a>
+          <a href="#quick-start" data-i18n="nav.quickStart"></a>
+          <a href="#configuration" data-i18n="nav.configuration"></a>
+          <a href="#generator" data-i18n="nav.generator"></a>
+          <a href="#faq" data-i18n="nav.faq"></a>
+        </nav>
+        <div class="header-actions">
+          <label class="visually-hidden" for="language-select" data-i18n="language.label"></label>
+          <select id="language-select" class="language-select"></select>
+          <button
+            id="theme-toggle"
+            class="icon-button"
+            type="button"
+            aria-pressed="false"
+            data-i18n-aria-label="theme.toggle"
+            aria-label=""
+            data-i18n-title="theme.toggle"
+            title=""
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"
+              />
+            </svg>
+          </button>
+          <a
+            class="icon-button"
+            href="https://github.com/DoctorLai/SteemRebloggerService"
+            aria-label="GitHub"
+            title="GitHub"
+          >
+            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="container">
+          <p class="release-pill">v%%RELEASE%%</p>
+          <h1>Steem Reblogger Service</h1>
+          <p class="tagline" data-i18n="hero.tagline"></p>
+          <div class="hero-actions">
+            <a class="button primary" href="#quick-start" data-i18n="hero.getStarted"></a>
+            <a
+              class="button"
+              href="https://github.com/DoctorLai/SteemRebloggerService"
+              data-i18n="hero.github"
+            ></a>
+          </div>
+          <p class="hero-note" data-i18n="hero.poweredBy"></p>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <h2 data-i18n="features.title"></h2>
+          <div class="card-grid">
+            <article class="card">
+              <h3 data-i18n="features.curation.title"></h3>
+              <p data-i18n="features.curation.text"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="features.engagement.title"></h3>
+              <p data-i18n="features.engagement.text"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="features.dryRun.title"></h3>
+              <p data-i18n="features.dryRun.text"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="features.resilience.title"></h3>
+              <p data-i18n="features.resilience.text"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="features.safety.title"></h3>
+              <p data-i18n="features.safety.text"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="features.operations.title"></h3>
+              <p data-i18n="features.operations.text"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="how-it-works">
+        <div class="container">
+          <h2 data-i18n="how.title"></h2>
+          <ol class="steps">
+            <li data-i18n="how.step1"></li>
+            <li data-i18n="how.step2"></li>
+            <li data-i18n="how.step3"></li>
+            <li data-i18n="how.step4"></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="quick-start">
+        <div class="container">
+          <h2 data-i18n="quickStart.title"></h2>
+          <p class="notice" data-i18n="quickStart.intro"></p>
+          <div class="columns">
+            <div>
+              <h3 data-i18n="quickStart.docker.title"></h3>
+              <ol class="tutorial">
+                <li>
+                  <p data-i18n="quickStart.docker.step1"></p>
+                  <pre><code>git clone https://github.com/DoctorLai/SteemRebloggerService.git
+cd SteemRebloggerService</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.docker.step2"></p>
+                  <pre><code>cp config.example.json config.json</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.docker.step3"></p>
+                  <pre><code>cp .env.example .env
+# REBLOGGER_POSTING_KEY=5...</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.docker.step4"></p>
+                  <pre><code>docker compose up -d
+docker compose logs -f</code></pre>
+                </li>
+              </ol>
+            </div>
+            <div>
+              <h3 data-i18n="quickStart.node.title"></h3>
+              <ol class="tutorial">
+                <li>
+                  <p data-i18n="quickStart.node.step1"></p>
+                  <pre><code>npm ci --omit=dev</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.node.step2"></p>
+                  <pre><code>npm run check-config</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.node.step3"></p>
+                  <pre><code>npm run start:dry-run</code></pre>
+                </li>
+                <li>
+                  <p data-i18n="quickStart.node.step4"></p>
+                  <pre><code>npm start
+# or: pm2 start ecosystem.config.js</code></pre>
+                </li>
+              </ol>
+            </div>
+          </div>
+          <p class="tip" data-i18n="quickStart.tip"></p>
+        </div>
+      </section>
+
+      <section class="section alt" id="configuration">
+        <div class="container">
+          <h2 data-i18n="config.title"></h2>
+          <p data-i18n="config.intro"></p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="config.setting"></th>
+                  <th scope="col" data-i18n="config.default"></th>
+                  <th scope="col" data-i18n="config.description"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>account</code></td>
+                  <td><em data-i18n="config.required"></em></td>
+                  <td data-i18n="config.account"></td>
+                </tr>
+                <tr>
+                  <td><code>posting_key</code></td>
+                  <td><em data-i18n="config.requiredUnlessDryRun"></em></td>
+                  <td data-i18n="config.postingKey"></td>
+                </tr>
+                <tr>
+                  <td><code>tags</code></td>
+                  <td><em data-i18n="config.required"></em></td>
+                  <td data-i18n="config.tags"></td>
+                </tr>
+                <tr>
+                  <td><code>blacklist</code></td>
+                  <td><code>[]</code></td>
+                  <td data-i18n="config.blacklist"></td>
+                </tr>
+                <tr>
+                  <td><code>blacklist_tags</code></td>
+                  <td><code>[]</code></td>
+                  <td data-i18n="config.blacklistTags"></td>
+                </tr>
+                <tr>
+                  <td><code>whitelist</code></td>
+                  <td><code>[]</code></td>
+                  <td data-i18n="config.whitelist"></td>
+                </tr>
+                <tr>
+                  <td><code>min_reputation</code></td>
+                  <td><code>0</code></td>
+                  <td data-i18n="config.minReputation"></td>
+                </tr>
+                <tr>
+                  <td><code>max_reblogs_per_day</code></td>
+                  <td><code>0</code></td>
+                  <td data-i18n="config.maxReblogsPerDay"></td>
+                </tr>
+                <tr>
+                  <td><code>voting_percentage</code></td>
+                  <td><code>0</code></td>
+                  <td data-i18n="config.votingPercentage"></td>
+                </tr>
+                <tr>
+                  <td><code>comment</code></td>
+                  <td><code>""</code></td>
+                  <td data-i18n="config.comment"></td>
+                </tr>
+                <tr>
+                  <td><code>comment_blacklist</code></td>
+                  <td><code>[]</code></td>
+                  <td data-i18n="config.commentBlacklist"></td>
+                </tr>
+                <tr>
+                  <td><code>comment_voting_percentage</code></td>
+                  <td><code>500</code></td>
+                  <td data-i18n="config.commentVotingPercentage"></td>
+                </tr>
+                <tr>
+                  <td><code>interval</code></td>
+                  <td><code>3</code></td>
+                  <td data-i18n="config.interval"></td>
+                </tr>
+                <tr>
+                  <td><code>rpc_nodes</code></td>
+                  <td><code>["https://api.steemit.com"]</code></td>
+                  <td data-i18n="config.rpcNodes"></td>
+                </tr>
+                <tr>
+                  <td><code>dry_run</code></td>
+                  <td><code>false</code></td>
+                  <td data-i18n="config.dryRun"></td>
+                </tr>
+                <tr>
+                  <td><code>log_level</code></td>
+                  <td><code>info</code></td>
+                  <td data-i18n="config.logLevel"></td>
+                </tr>
+                <tr>
+                  <td><code>log_format</code></td>
+                  <td><code>text</code></td>
+                  <td data-i18n="config.logFormat"></td>
+                </tr>
+                <tr>
+                  <td><code>health_port</code></td>
+                  <td><code>0</code></td>
+                  <td data-i18n="config.healthPort"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <a
+              href="https://github.com/DoctorLai/SteemRebloggerService/blob/main/docs/configuration.md"
+              data-i18n="config.more"
+            ></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="generator">
+        <div class="container">
+          <h2 data-i18n="generator.title"></h2>
+          <p data-i18n="generator.intro"></p>
+          <p class="notice" data-i18n="generator.keyNotice"></p>
+          <div class="generator">
+            <form id="generator-form" class="generator-form" novalidate>
+              <div class="field">
+                <label for="gen-account" data-i18n="generator.account"></label>
+                <input
+                  id="gen-account"
+                  name="account"
+                  value="ilovecoding"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="field">
+                <label for="gen-tags" data-i18n="generator.tags"></label>
+                <input
+                  id="gen-tags"
+                  name="tags"
+                  value="ilovecoding, programming, coding"
+                  aria-describedby="gen-list-hint"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="field">
+                <label for="gen-blacklist-tags" data-i18n="generator.blacklistTags"></label>
+                <input
+                  id="gen-blacklist-tags"
+                  name="blacklistTags"
+                  value="test"
+                  aria-describedby="gen-list-hint"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="field">
+                <label for="gen-blacklist" data-i18n="generator.blacklist"></label>
+                <input
+                  id="gen-blacklist"
+                  name="blacklist"
+                  aria-describedby="gen-list-hint"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="field">
+                <label for="gen-whitelist" data-i18n="generator.whitelist"></label>
+                <input
+                  id="gen-whitelist"
+                  name="whitelist"
+                  aria-describedby="gen-list-hint"
+                  spellcheck="false"
+                />
+              </div>
+              <p class="hint" id="gen-list-hint" data-i18n="generator.listHint"></p>
+              <div class="field-row">
+                <div class="field">
+                  <label for="gen-vote" data-i18n="generator.votePercent"></label>
+                  <input
+                    id="gen-vote"
+                    name="votePercent"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="5"
+                  />
+                </div>
+                <div class="field">
+                  <label for="gen-reputation" data-i18n="generator.minReputation"></label>
+                  <input
+                    id="gen-reputation"
+                    name="minReputation"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+                <div class="field">
+                  <label for="gen-limit" data-i18n="generator.maxReblogsPerDay"></label>
+                  <input
+                    id="gen-limit"
+                    name="maxReblogsPerDay"
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label for="gen-comment" data-i18n="generator.comment"></label>
+                <textarea
+                  id="gen-comment"
+                  name="comment"
+                  rows="3"
+                  aria-describedby="gen-comment-hint"
+                ></textarea>
+                <p class="hint" id="gen-comment-hint" data-i18n="generator.commentHint"></p>
+              </div>
+              <div class="field checkbox">
+                <input id="gen-dry-run" name="dryRun" type="checkbox" checked />
+                <label for="gen-dry-run" data-i18n="generator.dryRun"></label>
+              </div>
+              <ul id="generator-errors" class="errors" aria-live="polite"></ul>
+            </form>
+            <div class="generator-output">
+              <div class="output-header">
+                <h3 data-i18n="generator.output"></h3>
+                <div class="output-actions">
+                  <button
+                    id="generator-copy"
+                    class="button small"
+                    type="button"
+                    data-i18n="common.copy"
+                  ></button>
+                  <button
+                    id="generator-download"
+                    class="button small primary"
+                    type="button"
+                    data-i18n="generator.download"
+                  ></button>
+                </div>
+              </div>
+              <pre><code id="generator-output"></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="operations">
+        <div class="container">
+          <h2 data-i18n="ops.title"></h2>
+          <ul class="checklist">
+            <li data-i18n="ops.health"></li>
+            <li data-i18n="ops.logs"></li>
+            <li data-i18n="ops.shutdown"></li>
+          </ul>
+          <h3 data-i18n="ops.cli"></h3>
+          <pre><code>-c, --config &lt;file&gt;  configuration file (default: $REBLOGGER_CONFIG or ./config.json)
+    --dry-run        log the actions that would be taken without broadcasting
+    --check          validate the configuration, print it and exit
+-v, --version        print the version and exit
+-h, --help           print this help and exit</code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container narrow">
+          <h2 data-i18n="faq.title"></h2>
+          <details>
+            <summary data-i18n="faq.key.question"></summary>
+            <p data-i18n="faq.key.answer"></p>
+          </details>
+          <details>
+            <summary data-i18n="faq.missed.question"></summary>
+            <p data-i18n="faq.missed.answer"></p>
+          </details>
+          <details>
+            <summary data-i18n="faq.instances.question"></summary>
+            <p data-i18n="faq.instances.answer"></p>
+          </details>
+          <details>
+            <summary data-i18n="faq.hive.question"></summary>
+            <p data-i18n="faq.hive.answer"></p>
+          </details>
+          <details>
+            <summary data-i18n="faq.privacy.question"></summary>
+            <p data-i18n="faq.privacy.answer" data-if="no-tracking"></p>
+            <p data-i18n="faq.privacy.analytics" data-if="analytics"></p>
+            <p data-i18n="faq.privacy.adsense" data-if="adsense"></p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="version">
+          <span data-i18n="footer.version"></span>
+          <span id="site-version">%%VERSION%%</span>
+        </p>
+        <p data-i18n="footer.license"></p>
+        <p class="footer-links">
+          <a
+            href="https://github.com/DoctorLai/SteemRebloggerService#readme"
+            data-i18n="footer.docs"
+          ></a>
+          <a
+            href="https://github.com/DoctorLai/SteemRebloggerService/blob/main/PRIVACY.md"
+            data-i18n="footer.privacy"
+          ></a>
+          <a
+            href="https://github.com/DoctorLai/SteemRebloggerService/blob/main/SUPPORT.md"
+            data-i18n="footer.support"
+          ></a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "name": "steem-reblogger-service",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A Steem bot that automatically reblogs (resteems), upvotes and comments on posts matching configurable tags.",
+  "keywords": [
+    "steem",
+    "steemit",
+    "blockchain",
+    "bot",
+    "reblog",
+    "resteem",
+    "curation"
+  ],
+  "homepage": "https://doctorlai.github.io/SteemRebloggerService/",
+  "bugs": {
+    "url": "https://github.com/DoctorLai/SteemRebloggerService/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DoctorLai/SteemRebloggerService.git"
+  },
+  "license": "MIT",
+  "author": "@justyy (https://steemit.com/@justyy)",
+  "type": "commonjs",
+  "bin": {
+    "steem-reblogger": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "start:dry-run": "node src/cli.js --dry-run",
+    "check-config": "node src/cli.js --check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "node scripts/build-site.js",
+    "preview": "node scripts/preview-site.js",
+    "docker:build": "docker build -t steem-reblogger-service .",
+    "check": "npm run lint && npm run format:check && npm run coverage && npm run build",
+    "ci": "npm run check"
+  },
+  "dependencies": {
+    "steem": "^0.7.11"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "cross-fetch": "^4.1.0",
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

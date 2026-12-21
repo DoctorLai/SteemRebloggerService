@@ -1,0 +1,38 @@
+# Usage:
+#   cp config.example.json config.json   # then edit it
+#   cp .env.example .env                 # optional: secrets such as REBLOGGER_POSTING_KEY
+#   docker compose up -d
+#   docker compose logs -f
+name: steem-reblogger
+
+services:
+  reblogger:
+    build: .
+    # Or run the published image instead of building from source:
+    # image: ghcr.io/doctorlai/steem-reblogger-service:2
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 15s
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - type: bind
+        source: ./config.json
+        target: /app/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+    # Uncomment to expose the health endpoint to the host, e.g. for monitoring:
+    # ports:
+    #   - "127.0.0.1:8080:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
