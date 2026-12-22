@@ -402,6 +402,16 @@ describe('buildSite', () => {
     }
   });
 
+  it('lists the canonical URL of every language page in sitemap.xml', () => {
+    buildSite({ outDir, version: VERSION });
+    const sitemap = fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8');
+    assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns='));
+    assert.deepEqual(
+      Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url),
+      i18n.LANGUAGES.map(({ code }) => (code === 'en' ? homepage : `${homepage}${code}/`)),
+    );
+  });
+
   it('adds the enabled Google tags and the matching privacy answers', () => {
     buildSite({
       outDir,
@@ -419,7 +429,14 @@ describe('buildSite', () => {
           '?client=ca-pub-0123456789012345" crossorigin="anonymous"></script>',
       ),
     );
-    assert.deepEqual(privacyAnswers(html), ['faq.privacy.analytics', 'faq.privacy.adsense']);
+    assert.deepEqual(privacyAnswers(html), [
+      'faq.privacy.analytics',
+      'faq.privacy.adsense',
+      'faq.privacy.optOut',
+    ]);
+    assert.ok(
+      html.includes('<a href="https://myadcenter.google.com/" data-i18n="faq.privacy.optOut"'),
+    );
     assert.ok(!html.includes('data-if'));
   });
 

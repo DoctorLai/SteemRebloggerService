@@ -33,9 +33,10 @@ hosted on GitHub Pages.
   may set cookies and receives technical data such as your IP address, your browser and the pages
   you visit. Local copies served over `http`, such as `npm run preview`, are not measured. You
   can opt out with the [Google Analytics opt-out add-on](https://tools.google.com/dlpage/gaoptout).
-- **Google AdSense.** The website shows ads from Google AdSense. Google and its partners may use
-  cookies to show ads based on your visits to this and other websites. You can turn off
-  personalised ads in [My Ad Center](https://myadcenter.google.com/). See also
+- **Google AdSense.** The website shows ads from Google AdSense. Google and other third-party
+  vendors use cookies to show ads based on your visits to this and other websites. You can turn
+  off personalised ads from Google in [My Ad Center](https://myadcenter.google.com/), and opt out
+  of other vendors' ad cookies at [aboutads.info](https://www.aboutads.info/choices/). See also
   [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
 - **Preferences.** The site saves your language and theme in `localStorage` under keys prefixed
   with `steem-reblogger-service.`. You can clear them in your browser settings. Translated pages

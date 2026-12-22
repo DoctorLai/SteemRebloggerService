@@ -13,8 +13,10 @@
 [![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)](docs/deployment.md)
 [![Translations](https://img.shields.io/badge/i18n-25%20languages-blueviolet)](docs/translations.md)
 [![Privacy policy](https://img.shields.io/badge/privacy-policy-blue)](PRIVACY.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-<!-- Repository -->
+<details>
+<summary>Repository activity and languages</summary>
 
 [![JavaScript](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDoctorLai%2FSteemRebloggerService%2Fbadges%2Fjavascript.json)](.github/workflows/badges.yml)
 [![Top language](https://img.shields.io/github/languages/top/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService)
@@ -23,13 +25,11 @@
 [![Commit activity](https://img.shields.io/github/commit-activity/m/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/graphs/commit-activity)
 [![Open issues](https://img.shields.io/github/issues/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/issues)
 [![Open pull requests](https://img.shields.io/github/issues-pr/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/pulls)
-
-<!-- Community -->
-
-[![Stars](https://img.shields.io/github/stars/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/stargazers)
+[![Stars](https://img.shields.io/github/stars/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService)
 [![Forks](https://img.shields.io/github/forks/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/forks)
-[![Watchers](https://img.shields.io/github/watchers/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService/watchers)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Watchers](https://img.shields.io/github/watchers/DoctorLai/SteemRebloggerService)](https://github.com/DoctorLai/SteemRebloggerService)
+
+</details>
 
 A bot for the [Steem](https://steem.com) blockchain that watches new posts and automatically
 **reblogs (resteems)**, **upvotes** and optionally **comments on** the ones that carry your tags.

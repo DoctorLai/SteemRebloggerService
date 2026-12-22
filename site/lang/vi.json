@@ -116,6 +116,7 @@
   "faq.privacy.answer": "Không. Trang không có cookie, công cụ phân tích hay trình theo dõi. Trang chỉ lưu ngôn ngữ và giao diện bạn chọn trong trình duyệt.",
   "faq.privacy.analytics": "Google Analytics đo lường lượt truy cập trang web này và có thể đặt cookie.",
   "faq.privacy.adsense": "Google AdSense hiển thị quảng cáo trên trang web này và có thể dùng cookie để cá nhân hóa quảng cáo.",
+  "faq.privacy.optOut": "Tắt quảng cáo được cá nhân hóa",
   "footer.version": "Phiên bản:",
   "footer.license": "Phát hành theo giấy phép MIT.",
   "footer.docs": "Tài liệu",

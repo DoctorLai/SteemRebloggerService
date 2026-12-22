@@ -116,6 +116,7 @@
   "faq.privacy.answer": "Nie. Nie używa plików cookie, narzędzi analitycznych ani skryptów śledzących. Zapisuje jedynie wybrany język i motyw w Twojej przeglądarce.",
   "faq.privacy.analytics": "Google Analytics mierzy odwiedziny tej witryny i może zapisywać pliki cookie.",
   "faq.privacy.adsense": "Google AdSense wyświetla reklamy w tej witrynie i może używać plików cookie do ich personalizacji.",
+  "faq.privacy.optOut": "Wyłącz reklamy spersonalizowane",
   "footer.version": "Wersja:",
   "footer.license": "Udostępniono na licencji MIT.",
   "footer.docs": "Dokumentacja",

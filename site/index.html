@@ -512,7 +512,10 @@ npm start
             <summary data-i18n="faq.privacy.question"></summary>
             <p data-i18n="faq.privacy.answer" data-if="no-tracking"></p>
             <p data-i18n="faq.privacy.analytics" data-if="analytics"></p>
-            <p data-i18n="faq.privacy.adsense" data-if="adsense"></p>
+            <p data-if="adsense">
+              <span data-i18n="faq.privacy.adsense"></span>
+              <a href="https://myadcenter.google.com/" data-i18n="faq.privacy.optOut"></a>
+            </p>
           </details>
         </div>
       </section>
