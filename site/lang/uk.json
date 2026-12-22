@@ -116,6 +116,7 @@
   "faq.privacy.answer": "Ні. На ньому немає файлів cookie, аналітики чи трекерів. Він лише зберігає вибрані мову й тему у вашому браузері.",
   "faq.privacy.analytics": "Google Analytics вимірює відвідування цього сайту й може встановлювати файли cookie.",
   "faq.privacy.adsense": "Google AdSense показує рекламу на цьому сайті й може використовувати файли cookie для її персоналізації.",
+  "faq.privacy.optOut": "Вимкнути персоналізовану рекламу",
   "footer.version": "Версія:",
   "footer.license": "Поширюється за ліцензією MIT.",
   "footer.docs": "Документація",

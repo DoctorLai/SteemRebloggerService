@@ -116,6 +116,7 @@
   "faq.privacy.answer": "아니요. 쿠키, 분석 도구, 추적기가 전혀 없습니다. 언어와 테마 설정만 브라우저에 저장합니다.",
   "faq.privacy.analytics": "Google Analytics는 이 웹사이트의 방문을 측정하며 쿠키를 설정할 수 있습니다.",
   "faq.privacy.adsense": "Google AdSense는 이 웹사이트에 광고를 표시하며 광고 맞춤화를 위해 쿠키를 사용할 수 있습니다.",
+  "faq.privacy.optOut": "맞춤 광고 끄기",
   "footer.version": "버전:",
   "footer.license": "MIT 라이선스로 배포됩니다.",
   "footer.docs": "문서",

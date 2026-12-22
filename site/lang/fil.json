@@ -116,6 +116,7 @@
   "faq.privacy.answer": "Hindi. Wala itong cookies, analytics o tracker. Ang wika at tema mo lang ang sine-save nito sa browser mo.",
   "faq.privacy.analytics": "Sinusukat ng Google Analytics ang mga pagbisita sa website na ito at maaari itong maglagay ng cookies.",
   "faq.privacy.adsense": "Nagpapakita ang Google AdSense ng mga ad sa website na ito at maaari itong gumamit ng cookies para i-personalize ang mga ito.",
+  "faq.privacy.optOut": "I-off ang mga naka-personalize na ad",
   "footer.version": "Bersyon:",
   "footer.license": "Inilabas sa ilalim ng MIT License.",
   "footer.docs": "Dokumentasyon",

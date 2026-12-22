@@ -171,6 +171,7 @@ external resources are the Google Analytics and Google AdSense tags:
   `dist/<code>/index.html` for each translation, with its own language, direction, title,
   description, keywords and embedded messages for interactive controls. Each page links to its
   canonical URL and all language alternatives, and shows the date and hash of the last commit.
+  `dist/sitemap.xml` lists the canonical URLs.
 - `site.config.json` enables the Google tags, which the build inserts into the page head; the file
   itself is not published. Elements marked with `data-if="analytics"`, `"adsense"` or
   `"no-tracking"` are only kept when the condition holds, so the privacy answer of the FAQ always

@@ -11,7 +11,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Each documentation language now has a static URL with translated HTML, search metadata and
   links to the other languages. Existing `?lang=` links still work in the browser.
-- Replaced the broken DeepWiki badge in the README with a text link.
+- The website has a `sitemap.xml`, and its AdSense notice links to Google's ad settings. The
+  privacy policy also covers the ad cookies of other vendors.
+- Replaced the broken DeepWiki badge in the README with a text link, and folded the repository
+  activity badges.
 
 ### Fixed
 
@@ -19,6 +22,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The monitoring server returns HTTP 400 for malformed request targets instead of crashing.
 - The configuration generator drops empty tags and hides the JSON preview while a field is invalid.
 - A slow translation download no longer overrides a more recent language choice.
+- The website no longer scrolls sideways on narrow screens.
 
 ## [2.0.0] - 2026-12-21
 

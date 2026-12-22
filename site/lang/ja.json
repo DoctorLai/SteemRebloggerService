@@ -116,6 +116,7 @@
   "faq.privacy.answer": "いいえ。Cookie、アクセス解析、トラッカーは一切ありません。言語とテーマの設定をブラウザーに保存するだけです。",
   "faq.privacy.analytics": "Google Analytics はこのウェブサイトへのアクセスを計測し、Cookie を設定することがあります。",
   "faq.privacy.adsense": "Google AdSense はこのウェブサイトに広告を表示し、広告のパーソナライズに Cookie を使用することがあります。",
+  "faq.privacy.optOut": "パーソナライズド広告をオフにする",
   "footer.version": "バージョン：",
   "footer.license": "MIT ライセンスで公開されています。",
   "footer.docs": "ドキュメント",

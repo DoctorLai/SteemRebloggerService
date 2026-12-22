@@ -213,7 +213,12 @@ The [documentation website](https://doctorlai.github.io/SteemRebloggerService/) 
 To enable it once, set **Settings → Pages → Build and deployment → Source** to
 **GitHub Actions**. Forks can publish their own copy the same way. Set `homepage` in
 [`package.json`](../package.json) to the public site URL, including its trailing slash, so
-canonical and `hreflang` links point to the right deployment.
+canonical and `hreflang` links and `sitemap.xml` point to the right deployment.
+
+Crawlers only read `robots.txt` at the root of a domain. To have the sitemap found, list
+`https://doctorlai.github.io/SteemRebloggerService/sitemap.xml` in the `robots.txt` of
+doctorlai.github.io, or submit it in
+[Google Search Console](https://search.google.com/search-console).
 
 The website loads Google Analytics, through the shared tag `https://doctorlai.github.io/ga.js`, and
 Google AdSense. Both are configured in [`site/site.config.json`](../site/site.config.json): set

@@ -116,6 +116,7 @@
   "faq.privacy.answer": "Tidak. Situs ini tidak memakai cookie, analitik, atau pelacak. Situs ini hanya menyimpan bahasa dan tema Anda di peramban.",
   "faq.privacy.analytics": "Google Analytics mengukur kunjungan ke situs web ini dan dapat memasang cookie.",
   "faq.privacy.adsense": "Google AdSense menampilkan iklan di situs web ini dan dapat menggunakan cookie untuk mempersonalisasikannya.",
+  "faq.privacy.optOut": "Nonaktifkan iklan yang dipersonalisasi",
   "footer.version": "Versi:",
   "footer.license": "Dirilis di bawah Lisensi MIT.",
   "footer.docs": "Dokumentasi",

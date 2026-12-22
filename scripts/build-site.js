@@ -2,9 +2,10 @@
 'use strict';
 
 // Builds the documentation site from site/ into dist/: validates every
-// translation, pre-renders an HTML page per language, adds the Google
-// Analytics and AdSense tags enabled in site/site.config.json, and stamps the
-// version ("2026-12-21 (abc1234)": date and hash of the last commit).
+// translation, pre-renders an HTML page per language, lists the pages in
+// sitemap.xml, adds the Google Analytics and AdSense tags enabled in
+// site/site.config.json, and stamps the version ("2026-12-21 (abc1234)": date
+// and hash of the last commit).
 
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -351,6 +352,13 @@ function buildSite({
     fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(path.join(directory, 'index.html'), html);
   }
+  const sitemapUrls = LANGUAGES.map(({ code }) => `  <url><loc>${pageUrl(code)}</loc></url>\n`);
+  fs.writeFileSync(
+    path.join(outDir, 'sitemap.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      `${sitemapUrls.join('')}</urlset>\n`,
+  );
   fs.writeFileSync(
     path.join(outDir, 'version.json'),
     `${JSON.stringify({ version: version.label, date: version.date, commit: version.commit, release }, null, 2)}\n`,
